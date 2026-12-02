@@ -1578,33 +1578,47 @@ function triGhanaClock(){
 function triAddDaysISO(iso,n){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 function triPaymentDueAt(weekEnd){return Date.parse(triAddDaysISO(weekEnd,1)+'T15:00:00Z');}
 function triMonitorRows(){
- // Keep Management's Weekly Driver Payment Monitoring in lockstep with the
- // Driver Portal's Payment Warnings & Overdue calculation. Both read the
- // same Supabase contract, report and payment-ledger records.
+ // Weekly Driver Payment Monitoring follows the same payment-confirmation
+ // rules as the Driver Portal. Admin historical allocations are shown as
+ // PAID (green) and are never treated as overdue.
  const gh=triGhanaClock(),today=new Date(String(gh.iso)+'T23:59:59Z'),rows=[];
  (triContracts||[]).forEach(c=>{
   const startISO=String(c.contract_start_date||c.contract_start||'').slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(startISO))return;
   const startDate=new Date(startISO+'T00:00:00Z');
+  const historicalWeeks=triHistoricalWeeksForContract(c.id);
+
+  // Display every saved historical allocation explicitly as PAID. These are
+  // retrospective admin records, not a new weekly payment deadline.
+  historicalWeeks.forEach(h=>{
+   const historicalDate=new Date(String(h.end)+'T12:00:00Z');
+   rows.push({
+    c,ws:h.start,we:h.end,report:null,expected:Number(h.target||h.paid||0),
+    reported:Number(h.paid||0),confirmed:Number(h.paid||0),outstanding:0,
+    submitted:historicalDate,reportStatus:'PAID — HISTORICAL PAYMENT',
+    risk:'PAID',priority:0,daysOverdue:0,lock:null,ledgerPaid:Number(h.paid||0),
+    reportLate:false,weeklyShortfall:0,weekReports:[],isOverdue:false,
+    submittedByDeadline:true,approvedFull:true,isHistorical:true
+   });
+  });
+
   let wsDate=new Date(startDate);
   wsDate.setUTCDate(wsDate.getUTCDate()-((wsDate.getUTCDay()+6)%7));
-  const historicalWeeks=triHistoricalWeeksForContract(c.id);
   for(let guard=0;guard<520;guard++){
    if(wsDate>today)break;
    const weDate=new Date(wsDate);weDate.setUTCDate(weDate.getUTCDate()+6);
    const ws=wsDate.toISOString().slice(0,10),we=weDate.toISOString().slice(0,10);
    if(c.contract_end_date&&ws>String(c.contract_end_date).slice(0,10))break;
+
+   // If an Admin historical allocation covers this period, its PAID row
+   // above is authoritative. Do not create a duplicate overdue row.
+   const coveredByHistorical=[...historicalWeeks.values()].some(h=>String(h.start)<=we&&String(h.end)>=ws);
+   if(coveredByHistorical){wsDate.setUTCDate(wsDate.getUTCDate()+7);continue;}
+
    const dueAt=triPaymentDueAt(we),isOverdue=Number.isFinite(dueAt)&&gh.nowMs>=dueAt;
    if(isOverdue){
     const weekReports=(triReports||[]).filter(r=>String(r.contract_id)===String(c.id)&&String(r.week_start||'').slice(0,10)===ws&&String(r.week_end||'').slice(0,10)===we);
     const weekLedger=(triPayments||[]).filter(p=>String(p.contract_id)===String(c.id)&&String(p.payment_date||p.created_at||'').slice(0,10)>=ws&&String(p.payment_date||p.created_at||'').slice(0,10)<=we);
-    const historical=historicalWeeks.get(ws+'|'+we)||null;
-    // Retrospective admin historical allocations are not overdue weeks.
-    // Detect the source_type itself so a variant/missing note cannot make
-    // an old allocation appear as a current unpaid week.
-    const hasHistoricalAllocation=weekLedger.some(p=>String(p.source_type||'').toLowerCase().includes('historical')&&!/historical excess credit/i.test(String(p.notes||'')));
-    if(hasHistoricalAllocation){wsDate.setUTCDate(wsDate.getUTCDate()+7);continue;}
-    const historicalDatePaid=0;
     const adjustmentPaid=weekLedger.filter(p=>String(p.source_type||'').toLowerCase()==='adjustment').reduce((n,p)=>n+Math.max(0,Number(p.amount||0)),0);
     const approvedReportRows=weekReports.filter(r=>String(r.status||'').toLowerCase()==='approved');
     const approvedReport=approvedReportRows.reduce((n,r)=>n+Math.max(0,Number(r.payment_amount||0)),0);
@@ -1613,25 +1627,21 @@ function triMonitorRows(){
     const activeStart=new Date(Math.max(wsDate.getTime(),startDate.getTime()));
     const activeDays=Math.max(0,Math.floor((weDate-activeStart)/86400000)+1);
     const daily=Number(c.daily_target||200),weekly=Number(c.weekly_target||daily*7);
-    const normalExpected=activeDays>=7?weekly:daily*activeDays;
-    const expected=historical?(historical.target||historical.paid):normalExpected;
-    const approvedConfirmed=Math.max(approvedLedgerPaid,approvedReport);
-    const confirmed=historical?historical.paid:(historicalDatePaid+adjustmentPaid+approvedConfirmed);
+    const expected=activeDays>=7?weekly:daily*activeDays;
+    const confirmed=adjustmentPaid+Math.max(approvedLedgerPaid,approvedReport);
     const outstanding=Math.max(0,expected-confirmed);
     const sortedReports=weekReports.slice().sort((a,b)=>String(b.submitted_at||'').localeCompare(String(a.submitted_at||'')));
     const report=sortedReports[0]||null;
     const pending=weekReports.some(r=>['pending','submitted','awaiting_review','awaiting review','pending_review'].includes(String(r.status||'').trim().toLowerCase()));
-    const rejected=weekReports.some(r=>['rejected','declined'].includes(String(r.status||'').trim().toLowerCase()));
-    const submitted=report?.submitted_at?new Date(report.submitted_at):null;
+    const rejected=weekReports.some(r=>['rejected','declined'].includes(String(r.status||'').toLowerCase()));
     const reportStatus=report?String(report.status||'unknown').toUpperCase():'NOT SUBMITTED';
-    const approvedFull=expected>0&&confirmed+0.009>=expected;
     if(outstanding>0.009){
      const risk=pending?'OVERDUE — PENDING APPROVAL':rejected?'OVERDUE — REJECTED':confirmed>0?'OVERDUE — PART PAYMENT':'OVERDUE — NO PAYMENT';
      const priority=pending?3:confirmed>0?4:5;
-     rows.push({c,ws,we,report,expected,reported:Number(report?.payment_amount||0),confirmed,outstanding,submitted,reportStatus,risk,priority,
+     rows.push({c,ws,we,report,expected,reported:Number(report?.payment_amount||0),confirmed,outstanding,submitted:report?.submitted_at?new Date(report.submitted_at):null,reportStatus,risk,priority,
       daysOverdue:Math.max(0,Math.floor((gh.nowMs-dueAt)/86400000)),
       lock:ezWeekLocks.find(x=>String(x.contract_id)===String(c.id)&&String(x.week_end).slice(0,10)===we&&x.is_locked),
-      ledgerPaid:adjustmentPaid+approvedConfirmed,reportLate:false,weeklyShortfall:0,weekReports,isOverdue:true,submittedByDeadline:false,approvedFull});
+      ledgerPaid:confirmed,reportLate:false,weeklyShortfall:0,weekReports,isOverdue:true,submittedByDeadline:false,approvedFull:false,isHistorical:false});
     }
    }
    wsDate.setUTCDate(wsDate.getUTCDate()+7);
@@ -1667,10 +1677,10 @@ function triRenderPaymentMonitor(){
  const meta=$('triMonitorQueueMeta');
  if(meta)meta.textContent=`${shown.length} of ${rows.length} due, overdue or awaiting-approval contract-weeks · independent of Owing / Weekly Shortfalls`;
  body.innerHTML=shown.length?shown.map(x=>{
-  const critical=x.isOverdue&&x.outstanding>0.009,submitted=x.submitted?x.submitted.toLocaleString():'Not submitted';
+  const critical=x.isOverdue&&x.outstanding>0.009,paidHistorical=!!x.isHistorical,submitted=paidHistorical?'Admin historical record':(x.submitted?x.submitted.toLocaleString():'Not submitted');
   const badge=x.risk==='PAID'||x.risk==='PAID — LATE'?'approved':x.risk.includes('PENDING')||x.risk.startsWith('DUE')?'pending':'rejected';
   const priorityLabel=x.risk==='OVERDUE — NO PAYMENT'?'OVERDUE':x.risk==='OVERDUE — REJECTED'?'REJECTED / OVERDUE':x.risk==='OVERDUE — PART PAYMENT'?'PART PAYMENT':x.risk==='OVERDUE — PENDING APPROVAL'?'LATE · PENDING':x.risk==='DUE — DEADLINE MONDAY 3 PM'?'DUE BY 3 PM':x.risk==='PENDING APPROVAL'?'PENDING APPROVAL':x.risk==='PAID — LATE'?'PAID LATE':x.risk;
-  return `<tr style="${critical?'background:#fff7f6':''}"><td><b style="color:${critical?'#a11b1b':'#172b4d'}">${esc(priorityLabel)}</b><br><b>${esc(x.c.driver_name||'Driver')}</b><br><small>${esc(x.c.vehicle_id||'—')}</small></td><td>${esc(x.ws)} → ${esc(x.we)}</td><td><b style="color:${critical?'#b42318':'inherit'}">${x.isOverdue?x.daysOverdue+' day(s) overdue':'Deadline Monday 3:00 PM'}</b></td><td>${money(x.expected)}</td><td>${money(x.confirmed)}</td><td><b style="color:${x.isOverdue&&x.outstanding>0?'#b42318':'#067647'}">${money(x.isOverdue?x.outstanding:0)}</b></td><td>${money(x.weeklyShortfall)}</td><td>${esc(x.reportStatus)}<br><small>${esc(submitted)}</small></td><td><span class="badge ${badge}" style="white-space:normal">${esc(x.risk)}</span></td><td>${x.lock?`<button type="button" class="soft" onclick="triMonitorLockWeek('${esc(x.c.id)}','${esc(x.we)}',false)">Unlock</button>`:`<button type="button" class="danger" onclick="triMonitorLockWeek('${esc(x.c.id)}','${esc(x.we)}',true)">Lock week</button>`}${x.report?`<br><button type="button" class="soft" style="margin-top:5px" onclick="window.openEzelexTriPanel&&window.openEzelexTriPanel('triReportsPanel')">Review report</button>`:''}${x.isOverdue&&x.outstanding>0?`<br><button type="button" class="danger" style="margin-top:5px" onclick="triSendOverdueReminder('${esc(x.c.id)}','${esc(x.ws)}','${esc(x.we)}',this)">Email payment warning</button>`:''}</td></tr>`;
+  return `<tr style="${paidHistorical?'background:#ecfdf3':critical?'background:#fff7f6':''}"><td><b style="color:${paidHistorical?'#067647':critical?'#a11b1b':'#172b4d'}">${esc(priorityLabel)}</b><br><b>${esc(x.c.driver_name||'Driver')}</b><br><small>${esc(x.c.vehicle_id||'—')}</small></td><td>${esc(x.ws)} → ${esc(x.we)}</td><td><b style="color:${critical?'#b42318':'inherit'}">${x.isOverdue?x.daysOverdue+' day(s) overdue':'Deadline Monday 3:00 PM'}</b></td><td>${money(x.expected)}</td><td>${money(x.confirmed)}</td><td><b style="color:${x.isOverdue&&x.outstanding>0?'#b42318':'#067647'}">${money(x.isOverdue?x.outstanding:0)}</b></td><td>${money(x.weeklyShortfall)}</td><td>${esc(x.reportStatus)}<br><small>${esc(submitted)}</small></td><td><span class="badge ${badge}" style="white-space:normal">${esc(x.risk)}</span></td><td>${x.lock?`<button type="button" class="soft" onclick="triMonitorLockWeek('${esc(x.c.id)}','${esc(x.we)}',false)">Unlock</button>`:`<button type="button" class="danger" onclick="triMonitorLockWeek('${esc(x.c.id)}','${esc(x.we)}',true)">Lock week</button>`}${x.report?`<br><button type="button" class="soft" style="margin-top:5px" onclick="window.openEzelexTriPanel&&window.openEzelexTriPanel('triReportsPanel')">Review report</button>`:''}${x.isOverdue&&x.outstanding>0?`<br><button type="button" class="danger" style="margin-top:5px" onclick="triSendOverdueReminder('${esc(x.c.id)}','${esc(x.ws)}','${esc(x.we)}',this)">Email payment warning</button>`:''}</td></tr>`;
  }).join(''):'<tr><td colspan="10" class="empty">No payment weeks are currently due, overdue or awaiting approval.</td></tr>';
 }
 
