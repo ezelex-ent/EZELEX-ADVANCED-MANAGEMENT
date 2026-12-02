@@ -614,7 +614,7 @@ p,.muted:not(.msg):not(.error):not(.success),.help-text,.helper-text,.field-hint
  <div id="triPrivateProfitMsg" class="muted"></div></div>
  <div class="section hidden" id="triCreatePanel"><h2>Create Tricycle Contract</h2><p class="muted">Select an existing worker account. The total contract amount is specific to this driver and tricycle. Historical payments should be entered in the separate payment ledger below.</p>
  <div class="grid3"><div><label>Driver</label><select id="triWorker"><option value="">Select driver</option></select></div><div><label>Tricycle / Vehicle ID</label><input id="triVehicle" placeholder="e.g. TRI-001"></div><div><label>Registration (optional)</label><input id="triRegistration" placeholder="Registration number"></div><div><label>Contract start date</label><input id="triStart" type="date"></div><div><label>Contract end date</label><input id="triEnd" type="date"></div><div><label>Agreed total contract amount (GH₵)</label><input id="triTotal" type="number" min="0" step="0.01" placeholder="Individually agreed amount"></div><div><label>Actual tricycle purchase price (GH₵) — private</label><input id="triActualCost" type="number" min="0.01" step="0.01" placeholder="Only visible in this admin form"></div><div><label>Daily target (GH₵)</label><input id="triDaily" type="number" min="0" step="0.01" value="200"></div><div><label>Weekly target (GH₵)</label><input id="triWeekly" type="number" min="0" step="0.01" value="1400"></div><div><label>Opening amount paid (GH₵)</label><input id="triOpeningPaid" type="number" min="0" step="0.01" value="0" placeholder="Amount already paid at contract start"></div></div><label>Admin notes</label><textarea id="triNotes" placeholder="Contract notes (optional)"></textarea><button id="triCreateBtn" class="gold">Save Tricycle Contract</button></div>
- <div class="section hidden" id="triRegisterPanel"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Contract Register & Balances</h2><button id="triRefresh" class="soft">Refresh Tricycle Data</button></div><div class="tablebox"><table><thead><tr><th>Driver</th><th>Worker ID</th><th>Vehicle</th><th>Contract Dates</th><th>Agreed Total</th><th>Paid to Date</th><th>Balance</th><th>Contract Weeks</th><th>Status</th><th>Admin Action</th></tr></thead><tbody id="triContractsBody"><tr><td colspan="9" class="empty">Loading contracts...</td></tr></tbody></table></div></div>
+ <div class="section hidden" id="triRegisterPanel"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Contract Register & Balances</h2><button id="triRefresh" class="soft">Refresh Tricycle Data</button></div><div class="tablebox"><table><thead><tr><th>Driver</th><th>Worker ID</th><th>Vehicle</th><th>Contract Dates</th><th>Agreed Total</th><th>Paid to Date</th><th>Balance</th><th>Time Remaining</th><th>Status</th><th>Admin Action</th></tr></thead><tbody id="triContractsBody"><tr><td colspan="9" class="empty">Loading contracts...</td></tr></tbody></table></div></div>
  <div class="section hidden" id="triHistoricalPanel"><h2>Record Historical Payment</h2><p class="muted">Enter the total amount received during a chosen date range before or while using Ezelex. The system splits the total across daily/weekly periods between the start and end dates, then preserves any amount above the scheduled target capacity as a clearly labelled excess credit on the end date. The total is never hard-coded. Review the preview before saving.</p><div class="grid3"><div><label>Contract</label><select id="triPaymentContract"><option value="">Select contract</option></select></div><div><label>Total payments received in this period (GH₵)</label><input id="triPaymentAmount" type="number" min="0.01" step="0.01" placeholder="Enter any total amount"></div><div><label>Allocate payment start date</label><input id="triPaymentStartDate" type="date"></div><div><label>Allocate payment end date</label><input id="triPaymentDate" type="date"></div><div><label>Payment method (ledger label)</label><select id="triPaymentMethod"><option>Historical total (allocation)</option><option>Cash</option><option>Mobile Money</option><option>Bank transfer</option><option>Other</option></select></div><div><label>Reference (optional)</label><input id="triPaymentRef" placeholder="Receipt / transaction reference"></div><div><label>Notes (optional)</label><input id="triPaymentNotes" placeholder="Historical payment details"></div></div><button id="triPreviewHistorical" class="soft" type="button">Preview Weekly Allocation</button> <button id="triPaymentSave" class="primary" type="button">Save Historical Allocation</button><div id="triHistoricalPreview" class="msg" style="margin-top:12px">Choose a contract, enter the total amount received and the last date covered, then preview the weekly split.</div></div>
  <div class="section hidden" id="triReportsPanel"><h2>Weekly Reports — Review & Approval</h2><p class="muted">Approving confirms the reported payment was received and reduces the contract balance once. Rejecting requires a reason. Do not approve a report unless payment is confirmed.</p><div class="toolbar"><select id="triReportFilter" style="max-width:220px"><option value="pending">Pending reports</option><option value="approved">Approved reports</option><option value="rejected">Rejected reports</option><option value="all">All reports</option></select><button id="triLoadReports" class="soft">Refresh Reports</button></div>
  <div class="ez-week-control"><div><b>Monday–Sunday reporting control</b><p class="muted">Reports are classified by their saved week-ending Sunday. The original submitted timestamp remains unchanged. Locking a week prevents drivers from submitting or changing reports for that contract and week; administrators can unlock it when a correction is required.</p></div><div class="ez-week-fields"><select id="ezWeekContract"><option value="">Select contract</option></select><input id="ezWeekEnd" type="date" aria-label="Sunday week ending date"><button id="ezWeekLock" class="danger" type="button">Lock Week</button><button id="ezWeekUnlock" class="soft" type="button">Unlock Week</button></div></div><div id="ezWeekLockMsg" class="msg" aria-live="polite">Select a contract and the Sunday ending date for the reporting week.</div>
@@ -1393,40 +1393,38 @@ function triContractScheduledPeriods(c){
 }
 function triContractWeeksRemaining(c){
  if(!c)return '—';
- const start=triDate(c.contract_start_date),end=triDate(c.contract_end_date);
- if(!start||!end||end<start)return '—';
- const startParts=start.split('-').map(Number),endParts=end.split('-').map(Number);
- const startUTC=Date.UTC(startParts[0],startParts[1]-1,startParts[2]);
- const endUTC=Date.UTC(endParts[0],endParts[1]-1,endParts[2]);
- const totalWeeks=Math.floor((endUTC-startUTC)/604800000);
- if(!Number.isFinite(totalWeeks)||totalWeeks<0)return '—';
- const completed=new Set();
- const overlaps=(a,b)=>String(a)<=end&&String(b)>=start;
- // A driver-submitted week counts only after an admin approves a recorded sale.
- // Pending, submitted, rejected, and unreviewed reports never reduce the count.
- triReports.filter(r=>String(r.contract_id)===String(c.id)
-  &&String(r.status||'').trim().toLowerCase()==='approved'
-  &&(Number(r.sales_reported||0)>0||Number(r.payment_amount||0)>0))
-  .forEach(r=>{
-   const a=triDate(r.week_start),b=triDate(r.week_end);
-   if(a&&b&&overlaps(a,b))completed.add(a+'|'+b);
-  });
- // An administrator-entered historical allocation represents a week recorded
- // on the driver's behalf. Ordinary payments and pending reports do not count.
- triHistoricalWeeksForContract(c.id).forEach((h,key)=>{
-  if(Number(h.paid||0)>0&&overlaps(h.start,h.end))completed.add(key);
+ const periods=triContractScheduledPeriods(c);
+ if(!periods.length)return '—';
+ const historical=triHistoricalWeeksForContract(c.id);
+ const completedKeys=new Set();
+
+ // Each contract period is completed independently. A payment for one period
+ // cannot be carried forward to hide a different unpaid or overdue period.
+ periods.forEach(period=>{
+  const h=historical.get(period.key);
+  const historicalPaid=h?Math.max(0,Number(h.paid||0)):0;
+
+  // Only approved reports count. Use the largest approved report amount for
+  // this exact period so duplicate approval rows cannot consume two weeks.
+  const approvedReportPaid=triReports
+   .filter(r=>String(r.contract_id)===String(c.id)
+    &&String(r.status||'').toLowerCase()==='approved'
+    &&triDate(r.week_start)===period.start
+    &&triDate(r.week_end)===period.end)
+   .reduce((best,r)=>Math.max(best,Math.max(0,Number(r.payment_amount||0))),0);
+
+  const confirmedForThisPeriod=Math.max(historicalPaid,approvedReportPaid);
+  if(period.target>0&&confirmedForThisPeriod+0.009>=period.target)completedKeys.add(period.key);
  });
- return Math.max(0,totalWeeks-Math.min(totalWeeks,completed.size));
+
+ // Opening paid amount is not assigned to a week unless its stored opening
+ // notes explicitly identify a covered period. Do not silently use it to
+ // consume an arbitrary current or future week.
+ return Math.max(0,periods.length-completedKeys.size);
 }
 function triTimeRemaining(c){
- const startISO=triDate(c?.contract_start_date),endISO=triDate(c?.contract_end_date);
- if(!startISO||!endISO||endISO<startISO)return '—';
- const a=startISO.split('-').map(Number),b=endISO.split('-').map(Number);
- const startUTC=Date.UTC(a[0],a[1]-1,a[2]),endUTC=Date.UTC(b[0],b[1]-1,b[2]);
- if(!Number.isFinite(startUTC)||!Number.isFinite(endUTC))return '—';
- const totalWeeks=Math.floor((endUTC-startUTC)/604800000);
- const remaining=triContractWeeksRemaining(c);
- return remaining==='—'?'—':`${totalWeeks} wk total · ${remaining} wk to complete`;
+ const weeks=triContractWeeksRemaining(c);
+ return weeks==='—'?'—':weeks===0?'0 wk remaining':`${weeks} wk remaining`;
 }
 function triWorkerByUid(uid){return workers.find(w=>String(w.user_id||w.id)===String(uid))||{}}
 function triContractById(id){return triContracts.find(c=>String(c.id)===String(id))||{}}
@@ -1580,74 +1578,61 @@ function triGhanaClock(){
 function triAddDaysISO(iso,n){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 function triPaymentDueAt(weekEnd){return Date.parse(triAddDaysISO(weekEnd,1)+'T15:00:00Z');}
 function triMonitorRows(){
- const gh=triGhanaClock(),today=new Date(gh.iso+'T12:00:00Z');
- const currentMonday=new Date(today);currentMonday.setUTCDate(currentMonday.getUTCDate()-((currentMonday.getUTCDay()+6)%7));
- const rows=[];
- triContracts.forEach(c=>{
-  const startISO=String(c.contract_start_date||'').slice(0,10);
+ // Keep Management's Weekly Driver Payment Monitoring in lockstep with the
+ // Driver Portal's Payment Warnings & Overdue calculation. Both read the
+ // same Supabase contract, report and payment-ledger records.
+ const gh=triGhanaClock(),today=new Date(String(gh.iso)+'T23:59:59Z'),rows=[];
+ (triContracts||[]).forEach(c=>{
+  const startISO=String(c.contract_start_date||c.contract_start||'').slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(startISO))return;
-  const start=new Date(startISO+'T00:00:00Z');
-  let wsDate=new Date(start);wsDate.setUTCDate(wsDate.getUTCDate()-((wsDate.getUTCDay()+6)%7));
+  const startDate=new Date(startISO+'T00:00:00Z');
+  let wsDate=new Date(startDate);
+  wsDate.setUTCDate(wsDate.getUTCDate()-((wsDate.getUTCDay()+6)%7));
+  const historicalWeeks=triHistoricalWeeksForContract(c.id);
   for(let guard=0;guard<520;guard++){
+   if(wsDate>today)break;
    const weDate=new Date(wsDate);weDate.setUTCDate(weDate.getUTCDate()+6);
-   if(weDate>=currentMonday)break;
    const ws=wsDate.toISOString().slice(0,10),we=weDate.toISOString().slice(0,10);
    if(c.contract_end_date&&ws>String(c.contract_end_date).slice(0,10))break;
-   const dueAt=triPaymentDueAt(we),isOverdue=gh.nowMs>=dueAt;
-   const weekReports=triReports.filter(r=>String(r.contract_id)===String(c.id)&&String(r.week_start||'').slice(0,10)===ws&&String(r.week_end||'').slice(0,10)===we);
-   const sortedReports=weekReports.slice().sort((x,y)=>String(y.submitted_at||'').localeCompare(String(x.submitted_at||'')));
-   const report=sortedReports[0]||null;
-   const weekLedger=triPayments.filter(p=>String(p.contract_id)===String(c.id)&&String(p.payment_date||p.created_at||'').slice(0,10)>=ws&&String(p.payment_date||p.created_at||'').slice(0,10)<=we);
-   const ledgerPaid=weekLedger.reduce((n,p)=>n+Math.max(0,Number(p.amount||0)),0);
-   const historicalWeeks=triHistoricalWeeksForContract(c.id);
-   const historical=historicalWeeks.get(ws+'|'+we)||null;
-   const approvedReport=weekReports.filter(r=>String(r.status||'').toLowerCase()==='approved').reduce((n,r)=>n+Math.max(0,Number(r.payment_amount||0)),0);
-   const activeStart=new Date(Math.max(wsDate.getTime(),start.getTime()));
-   const contractEnd=c.contract_end_date?new Date(String(c.contract_end_date).slice(0,10)+'T00:00:00Z'):null;
-   const activeEnd=contractEnd&&contractEnd<weDate?contractEnd:weDate;
-   const activeDays=Math.max(0,Math.floor((activeEnd-activeStart)/86400000)+1);
-   const daily=Number(c.daily_target||0),weekly=Number(c.weekly_target||daily*7);
-   const normalExpected=activeDays>=7?weekly:daily*activeDays;
-   const expected=historical?(historical.target||historical.paid):normalExpected;
-   const confirmed=historical?historical.paid:(ledgerPaid>0?ledgerPaid:approvedReport);
-   const outstanding=Math.max(0,expected-confirmed);
-   const lock=ezWeekLocks.find(x=>String(x.contract_id)===String(c.id)&&String(x.week_end).slice(0,10)===we&&x.is_locked);
-   const submitted=report?.submitted_at?new Date(report.submitted_at):null;
-   const validSubmissions=weekReports.filter(r=>r.submitted_at&&Number(r.payment_amount||0)>0);
-   const submittedByDeadline=validSubmissions.some(r=>{
-    const t=new Date(r.submitted_at).getTime();
-    return Number.isFinite(t)&&t<=dueAt;
-   });
-   const submittedAtAll=validSubmissions.length>0;
-   const reportLate=!historical&&submittedAtAll&&!submittedByDeadline;
-   const pendingReport=String(report?.status||'').toLowerCase()==='pending';
-   const rejectedReport=String(report?.status||'').toLowerCase()==='rejected';
-   const reportStatus=report
-    ?String(report.status||'unknown').toUpperCase()+(reportLate?' · LATE SUBMISSION':'')
-    :'NOT SUBMITTED';
-   const approvedFull=expected>0&&(historical?historical.paid+0.009>=expected:approvedReport+0.009>=expected);
-   let risk='DUE — DEADLINE MONDAY 3 PM';
-   if(approvedFull)risk=reportLate?'PAID — LATE':'PAID';
-   else if(pendingReport)risk=isOverdue&&!submittedByDeadline?'OVERDUE — PENDING APPROVAL':'PENDING APPROVAL';
-   else if(isOverdue&&outstanding>0.009){
-    if(confirmed>0)risk='OVERDUE — PART PAYMENT';
-    else if(rejectedReport)risk='OVERDUE — REJECTED';
-    else risk='OVERDUE — NO PAYMENT';
-   }else if(rejectedReport)risk='REJECTED — RESUBMISSION REQUIRED';
-   else if(!isOverdue&&submittedByDeadline)risk='PENDING APPROVAL';
-   else if(lock)risk='LOCKED';
-   const priority=risk==='OVERDUE — NO PAYMENT'?5:
-    risk==='OVERDUE — REJECTED'?5:
-    risk==='OVERDUE — PART PAYMENT'?4:
-    risk==='OVERDUE — PENDING APPROVAL'?3:
-    risk==='DUE — DEADLINE MONDAY 3 PM'?2:
-    risk==='PENDING APPROVAL'?1:0;
-   // Only the previous completed contract-week, its due state, and its pending approval remain in this monitor.
-   // Approved weeks are settled and do not consume or display as overdue.
-   if(!approvedFull&&(isOverdue||pendingReport||risk==='DUE — DEADLINE MONDAY 3 PM')){
-    rows.push({c,ws,we,report,expected,reported:Number(report?.payment_amount||0),confirmed,outstanding,submitted,reportStatus,risk,priority,
-     daysOverdue:isOverdue?Math.max(0,Math.floor((gh.nowMs-dueAt)/86400000)):0,
-     lock,ledgerPaid,reportLate,weeklyShortfall:0,weekReports,isOverdue,submittedByDeadline,approvedFull});
+   const dueAt=triPaymentDueAt(we),isOverdue=Number.isFinite(dueAt)&&gh.nowMs>=dueAt;
+   if(isOverdue){
+    const weekReports=(triReports||[]).filter(r=>String(r.contract_id)===String(c.id)&&String(r.week_start||'').slice(0,10)===ws&&String(r.week_end||'').slice(0,10)===we);
+    const weekLedger=(triPayments||[]).filter(p=>String(p.contract_id)===String(c.id)&&String(p.payment_date||p.created_at||'').slice(0,10)>=ws&&String(p.payment_date||p.created_at||'').slice(0,10)<=we);
+    const historical=historicalWeeks.get(ws+'|'+we)||null;
+    // Retrospective admin historical allocations are not overdue weeks.
+    // Detect the source_type itself so a variant/missing note cannot make
+    // an old allocation appear as a current unpaid week.
+    const hasHistoricalAllocation=weekLedger.some(p=>String(p.source_type||'').toLowerCase().includes('historical')&&!/historical excess credit/i.test(String(p.notes||'')));
+    if(hasHistoricalAllocation){wsDate.setUTCDate(wsDate.getUTCDate()+7);continue;}
+    const historicalDatePaid=0;
+    const adjustmentPaid=weekLedger.filter(p=>String(p.source_type||'').toLowerCase()==='adjustment').reduce((n,p)=>n+Math.max(0,Number(p.amount||0)),0);
+    const approvedReportRows=weekReports.filter(r=>String(r.status||'').toLowerCase()==='approved');
+    const approvedReport=approvedReportRows.reduce((n,r)=>n+Math.max(0,Number(r.payment_amount||0)),0);
+    const approvedReportIds=new Set(approvedReportRows.map(r=>String(r.id)));
+    const approvedLedgerPaid=weekLedger.filter(p=>String(p.source_type||'').toLowerCase()==='weekly_report'&&p.source_report_id&&approvedReportIds.has(String(p.source_report_id))).reduce((n,p)=>n+Math.max(0,Number(p.amount||0)),0);
+    const activeStart=new Date(Math.max(wsDate.getTime(),startDate.getTime()));
+    const activeDays=Math.max(0,Math.floor((weDate-activeStart)/86400000)+1);
+    const daily=Number(c.daily_target||200),weekly=Number(c.weekly_target||daily*7);
+    const normalExpected=activeDays>=7?weekly:daily*activeDays;
+    const expected=historical?(historical.target||historical.paid):normalExpected;
+    const approvedConfirmed=Math.max(approvedLedgerPaid,approvedReport);
+    const confirmed=historical?historical.paid:(historicalDatePaid+adjustmentPaid+approvedConfirmed);
+    const outstanding=Math.max(0,expected-confirmed);
+    const sortedReports=weekReports.slice().sort((a,b)=>String(b.submitted_at||'').localeCompare(String(a.submitted_at||'')));
+    const report=sortedReports[0]||null;
+    const pending=weekReports.some(r=>['pending','submitted','awaiting_review','awaiting review','pending_review'].includes(String(r.status||'').trim().toLowerCase()));
+    const rejected=weekReports.some(r=>['rejected','declined'].includes(String(r.status||'').trim().toLowerCase()));
+    const submitted=report?.submitted_at?new Date(report.submitted_at):null;
+    const reportStatus=report?String(report.status||'unknown').toUpperCase():'NOT SUBMITTED';
+    const approvedFull=expected>0&&confirmed+0.009>=expected;
+    if(outstanding>0.009){
+     const risk=pending?'OVERDUE — PENDING APPROVAL':rejected?'OVERDUE — REJECTED':confirmed>0?'OVERDUE — PART PAYMENT':'OVERDUE — NO PAYMENT';
+     const priority=pending?3:confirmed>0?4:5;
+     rows.push({c,ws,we,report,expected,reported:Number(report?.payment_amount||0),confirmed,outstanding,submitted,reportStatus,risk,priority,
+      daysOverdue:Math.max(0,Math.floor((gh.nowMs-dueAt)/86400000)),
+      lock:ezWeekLocks.find(x=>String(x.contract_id)===String(c.id)&&String(x.week_end).slice(0,10)===we&&x.is_locked),
+      ledgerPaid:adjustmentPaid+approvedConfirmed,reportLate:false,weeklyShortfall:0,weekReports,isOverdue:true,submittedByDeadline:false,approvedFull});
+    }
    }
    wsDate.setUTCDate(wsDate.getUTCDate()+7);
   }
