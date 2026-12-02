@@ -1423,8 +1423,17 @@ function triContractWeeksRemaining(c){
  return Math.max(0,periods.length-completedKeys.size);
 }
 function triTimeRemaining(c){
- const weeks=triContractWeeksRemaining(c);
- return weeks==='—'?'—':weeks===0?'0 wk remaining':`${weeks} wk remaining`;
+ // Contract Register duration is the agreed calendar term, not the number
+ // of unpaid reporting periods. Keep weekly payment monitoring unchanged.
+ const startISO=triDate(c?.contract_start_date),endISO=triDate(c?.contract_end_date);
+ if(!startISO||!endISO)return '—';
+ const startParts=startISO.split('-').map(Number),endParts=endISO.split('-').map(Number);
+ if(startParts.length!==3||endParts.length!==3)return '—';
+ const startUTC=Date.UTC(startParts[0],startParts[1]-1,startParts[2]);
+ const endUTC=Date.UTC(endParts[0],endParts[1]-1,endParts[2]);
+ if(!Number.isFinite(startUTC)||!Number.isFinite(endUTC)||endUTC<startUTC)return '—';
+ const weeks=Math.floor((endUTC-startUTC)/604800000);
+ return `${weeks} wk`;
 }
 function triWorkerByUid(uid){return workers.find(w=>String(w.user_id||w.id)===String(uid))||{}}
 function triContractById(id){return triContracts.find(c=>String(c.id)===String(id))||{}}
