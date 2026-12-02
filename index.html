@@ -373,7 +373,7 @@ body.ezx-dark .ez-capital-form input{background:#1d3048;color:var(--ink);border-
    <button class="submenu-item" data-page="Employee Directory" data-group="Employee Management">Employee Directory</button><button class="submenu-item" data-page="Create Worker" data-group="Employee Management">Create Worker</button><button class="submenu-item" data-page="Create Driver" data-group="Employee Management">Create Driver</button><button class="submenu-item" data-page="Delete Worker" data-group="Employee Management">Delete Worker</button><button class="submenu-item" data-page="Delete Driver" data-group="Employee Management">Delete Driver</button>
   </div></section>
   <section class="menu-group"><button class="menu-group-toggle" type="button" aria-expanded="false"><span>Tricycle &amp; Contract Management</span><span class="chevron">⌄</span></button><div class="menu-subgroup" hidden>
-   <button class="submenu-item" data-page="Tricycle Contract Management" data-group="Tricycle &amp; Contract Management">Tricycle Contract Management</button><button class="submenu-item" data-page="Create Tricycle Contract" data-group="Tricycle &amp; Contract Management">Create Tricycle Contract</button><button class="submenu-item" data-page="Record Historical Payment" data-group="Tricycle &amp; Contract Management">Record Historical Payment</button><button class="submenu-item" data-page="Payment Ledger Calendar" data-group="Tricycle &amp; Contract Management">Payment Ledger Calendar</button><button class="submenu-item" data-page="Contract Register &amp; Balances" data-group="Tricycle &amp; Contract Management">Contract Register &amp; Balances</button><button class="submenu-item" data-page="Owing / Weekly Shortfalls" data-group="Tricycle &amp; Contract Management">Owing / Weekly Shortfalls</button><button class="submenu-item" data-page="Weekly Driver Payment Monitoring" data-group="Tricycle &amp; Contract Management">Weekly Driver Payment Monitoring</button><button class="submenu-item" data-page="Private Tricycle Profit" data-group="Tricycle &amp; Contract Management">Private Tricycle Profit</button><button class="submenu-item" data-page="Full Payment Ledger" data-group="Tricycle &amp; Contract Management">Full Payment Ledger</button><button class="submenu-item" data-page="Delete Contract" data-group="Tricycle &amp; Contract Management">Manage / Delete Contract</button>
+   <button class="submenu-item" data-page="Tricycle Contract Management" data-group="Tricycle &amp; Contract Management">Tricycle Contract Management</button><button class="submenu-item" data-page="Record Tricycle Sale (Admin)" data-group="Tricycle &amp; Contract Management">Record Tricycle Sale (Admin)</button><button class="submenu-item" data-page="Create Tricycle Contract" data-group="Tricycle &amp; Contract Management">Create Tricycle Contract</button><button class="submenu-item" data-page="Record Historical Payment" data-group="Tricycle &amp; Contract Management">Record Historical Payment</button><button class="submenu-item" data-page="Payment Ledger Calendar" data-group="Tricycle &amp; Contract Management">Payment Ledger Calendar</button><button class="submenu-item" data-page="Contract Register &amp; Balances" data-group="Tricycle &amp; Contract Management">Contract Register &amp; Balances</button><button class="submenu-item" data-page="Owing / Weekly Shortfalls" data-group="Tricycle &amp; Contract Management">Owing / Weekly Shortfalls</button><button class="submenu-item" data-page="Weekly Driver Payment Monitoring" data-group="Tricycle &amp; Contract Management">Weekly Driver Payment Monitoring</button><button class="submenu-item" data-page="Private Tricycle Profit" data-group="Tricycle &amp; Contract Management">Private Tricycle Profit</button><button class="submenu-item" data-page="Full Payment Ledger" data-group="Tricycle &amp; Contract Management">Full Payment Ledger</button><button class="submenu-item" data-page="Delete Contract" data-group="Tricycle &amp; Contract Management">Manage / Delete Contract</button>
   </div></section>
   <section class="menu-group"><button class="menu-group-toggle" type="button" aria-expanded="false"><span>Reports &amp; Approvals</span><span class="chevron">⌄</span></button><div class="menu-subgroup" hidden>
    <button class="submenu-item" data-page="Weekly Report — Review &amp; Approval" data-group="Reports &amp; Approvals">Weekly Report Review &amp; Approval</button><button class="submenu-item" data-page="Reports Awaiting Review" data-group="Reports &amp; Approvals">Reports Awaiting Review</button><button class="submenu-item" data-page="Pending Actions" data-group="Reports &amp; Approvals">Pending Actions</button><button class="submenu-item" data-page="PDF &amp; CSV Reports" data-group="Reports &amp; Approvals">PDF &amp; CSV Reports</button><button class="submenu-item" data-page="Weekly Financial Closing" data-group="Reports &amp; Approvals">Weekly Financial Closing</button>
@@ -1193,9 +1193,108 @@ async function renderBusinessFinanceCapital(){
  document.getElementById("bfCashForm").addEventListener("submit",e=>{e.preventDefault();saveValue("current_cash","bfCashInput","bfCashFeedback");});
 }
 
+
+// Admin-entered driver sales: create the same weekly report used by the Driver Portal,
+// then approve it through the existing status-update path so the existing database
+// approval trigger records the received payment in the contract ledger exactly once.
+async function renderAdminTricycleSaleEntry(){
+ const host=document.getElementById("liveDataContent");
+ if(!host)return;
+ const errors=await loadAll(true);
+ if(errors.length){
+  host.innerHTML='<div class="live-data-error"><b>Tricycle records could not be loaded.</b><br>'+errors.map(esc).join("<br>")+'</div>';
+  return;
+ }
+ const contracts=(D.contracts||[]).filter(c=>String(c.status||"").toLowerCase()==="active"||!c.status);
+ const options=contracts.map(c=>{
+  const profile=managementWorkerInfo(c.driver_user_id||c.driver_worker_id);
+  const name=c.driver_name||profile.full_name||profile.name||c.driver_worker_id||"Driver";
+  return `<option value="${esc(c.id)}">${esc(name)} — ${esc(c.vehicle_id||"Tricycle")} · ${esc(c.driver_worker_id||profile.worker_id||"")}</option>`;
+ }).join("");
+ host.innerHTML=`
+ <div class="live-data-content">
+  <div class="live-data-note">Use this when a driver has paid you directly or cannot submit a report from a phone. This creates the driver's weekly report and confirms the amount actually received through the existing approval workflow.</div>
+  <article class="live-data-panel">
+   <h3>Record Tricycle Sale for a Driver</h3>
+   <form id="adminTricycleSaleForm" class="communication-form">
+    <label for="adminTriContract">Driver / Tricycle Contract</label>
+    <select id="adminTriContract" required><option value="">Select driver and contract</option>${options}</select>
+    <label for="adminTriWeekStart">Reporting week — Monday</label>
+    <input id="adminTriWeekStart" type="date" required>
+    <label for="adminTriWeekEnd">Reporting week — Sunday</label>
+    <input id="adminTriWeekEnd" type="date" readonly required>
+    <label for="adminTriSales">Total sales for the week (GH₵)</label>
+    <input id="adminTriSales" type="number" min="0" step="0.01" required placeholder="Enter total tricycle sales">
+    <label for="adminTriReceived">Amount actually received by Admin (GH₵)</label>
+    <input id="adminTriReceived" type="number" min="0" step="0.01" required placeholder="Enter money received">
+    <label for="adminTriShortage">Shortfall / owing (GH₵)</label>
+    <input id="adminTriShortage" type="number" readonly>
+    <label for="adminTriReference">Payment reference / method</label>
+    <input id="adminTriReference" maxlength="250" placeholder="Cash, bank transfer, MoMo reference, etc.">
+    <label for="adminTriNotes">Admin notes</label>
+    <textarea id="adminTriNotes" maxlength="2000" placeholder="Optional note: paid directly to Admin, entered on behalf of driver, etc."></textarea>
+    <div id="adminTriSaleFeedback" class="form-feedback" role="status" aria-live="polite"></div>
+    <button class="action-primary" id="adminTriSaleSave" type="submit">Record Sale &amp; Confirm Payment</button>
+   </form>
+  </article>
+  <article class="live-data-panel">
+   <h3>Recent Admin-Recorded Driver Reports</h3>
+   <div class="live-data-table-wrap"><table class="live-data-table"><thead><tr><th>Driver</th><th>Week</th><th>Sales</th><th>Received</th><th>Shortfall</th><th>Status</th></tr></thead><tbody>
+   ${(D.reports||[]).filter(r=>String(r.driver_notes||"").toLowerCase().includes("[admin-recorded]")).sort((a,b)=>String(b.submitted_at||"").localeCompare(String(a.submitted_at||""))).slice(0,20).map(r=>`<tr><td>${esc(r.driver_name||managementWorkerInfo(r.driver_user_id).full_name||r.driver_worker_id||"Driver")}</td><td>${esc(r.week_start)} – ${esc(r.week_end)}</td><td>${money(r.sales_reported)}</td><td>${money(r.payment_amount)}</td><td>${money(r.shortage_amount)}</td><td>${esc(r.status||"pending")}</td></tr>`).join("")||'<tr><td colspan="6">No admin-recorded reports yet.</td></tr>'}
+   </tbody></table></div>
+  </article>
+ </div>`;
+ const start=host.querySelector("#adminTriWeekStart"),end=host.querySelector("#adminTriWeekEnd"),sales=host.querySelector("#adminTriSales"),received=host.querySelector("#adminTriReceived"),shortage=host.querySelector("#adminTriShortage");
+ const weekDates=value=>{
+  if(!value)return;
+  const d=new Date(value+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const mon=new Date(d),sun=new Date(d);sun.setDate(sun.getDate()+6);
+  const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  start.value=iso(mon);end.value=iso(sun);
+ };
+ start.addEventListener("change",()=>weekDates(start.value));
+ const updateShortage=()=>{const s=Number(sales.value||0),p=Number(received.value||0);shortage.value=(s>=p?Math.max(0,s-p):0).toFixed(2)};
+ sales.addEventListener("input",updateShortage);received.addEventListener("input",updateShortage);
+ host.querySelector("#adminTricycleSaleForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=host.querySelector("#adminTriSaleSave"),fb=host.querySelector("#adminTriSaleFeedback");
+  const contract=(D.contracts||[]).find(c=>String(c.id)===host.querySelector("#adminTriContract").value);
+  const weekStart=start.value,weekEnd=end.value,totalSales=Number(sales.value),paid=Number(received.value),owing=Number(shortage.value||0);
+  if(!contract){fb.textContent="Select a valid driver contract.";return}
+  if(!weekStart||!weekEnd||weekStart!==weekDatesISO(weekStart)||weekEnd!==weekSundayISO(weekStart)){fb.textContent="Choose a complete Monday–Sunday reporting week.";return}
+  if(!Number.isFinite(totalSales)||totalSales<0||!Number.isFinite(paid)||paid<0||paid>totalSales+0.009){fb.textContent="Amount received must be between zero and total sales.";return}
+  if(Math.abs((paid+owing)-totalSales)>0.009){fb.textContent="Amount received plus shortfall must equal total sales.";return}
+  const driverId=String(contract.driver_user_id||"");
+  if(!driverId){fb.textContent="This contract has no linked driver account. No record was saved.";return}
+  btn.disabled=true;fb.className="form-feedback";fb.textContent="Saving driver report…";
+  try{
+   const existing=await db.from("tricycle_weekly_reports").select("id,status,driver_notes").eq("contract_id",contract.id).eq("week_start",weekStart).eq("week_end",weekEnd).maybeSingle();
+   if(existing.error)throw existing.error;
+   if(existing.data)throw new Error("A report already exists for this driver and week. Refresh the report register and correct/review the existing record instead of creating a duplicate.");
+   const reference=host.querySelector("#adminTriReference").value.trim()||null;
+   const notes=host.querySelector("#adminTriNotes").value.trim();
+   const payload={contract_id:contract.id,driver_user_id:driverId,week_start:weekStart,week_end:weekEnd,sales_reported:totalSales,payment_amount:paid,shortage_amount:owing,payment_reference:reference,driver_notes:"[ADMIN-RECORDED] "+(notes||"Recorded by administrator on behalf of driver."),status:"pending",submitted_at:new Date().toISOString()};
+   const inserted=await db.from("tricycle_weekly_reports").insert(payload).select("id").single();
+   if(inserted.error)throw inserted.error;
+   const {data:{user}}=await db.auth.getUser();
+   const approved=await db.from("tricycle_weekly_reports").update({status:"approved",rejection_reason:null,reviewed_at:new Date().toISOString(),reviewed_by:user?.id||null}).eq("id",inserted.data.id).eq("status","pending").select("id").single();
+   if(approved.error||!approved.data)throw new Error("Report was saved but could not be confirmed. It remains pending for Admin approval. "+(approved.error?.message||"Refresh and review it."));
+   fb.className="form-feedback success";
+   fb.textContent="Sale recorded and payment confirmed. The existing approval trigger has been asked to update the driver's contract ledger and balance.";
+   host.querySelector("#adminTriSales").value="";host.querySelector("#adminTriReceived").value="";host.querySelector("#adminTriShortage").value="0.00";host.querySelector("#adminTriReference").value="";host.querySelector("#adminTriNotes").value="";
+   await loadAll(true);await renderAdminTricycleSaleEntry();updateOverview();
+  }catch(err){fb.className="form-feedback";fb.textContent="Could not complete the record: "+(err?.message||String(err))}
+  finally{const current=host.querySelector("#adminTriSaleSave");if(current)current.disabled=false}
+ });
+}
+function weekDatesISO(value){const d=new Date(value+"T12:00:00");return isoDateLocal(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)))}
+function weekSundayISO(value){const d=new Date(weekDatesISO(value)+"T12:00:00");d.setDate(d.getDate()+6);return isoDateLocal(d)}
+function isoDateLocal(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+
 window.loadEzelexManagementPage = (page, group) => {
   const host = document.getElementById("liveDataContent");
   if (!host) return;
+  if (page === "Record Tricycle Sale (Admin)") { host.replaceChildren(); renderAdminTricycleSaleEntry(); return; }
   if (page === "Change Password" || page === "Management Profile") { host.innerHTML = ""; return; }
   if (page === "Live Data Register") {
     // Render the dedicated read-only register in the Management Centre shell.
@@ -1209,7 +1308,7 @@ window.loadEzelexManagementPage = (page, group) => {
     "Sales & Performance":"sales", "Audit & Transactions":"sales", "Edit History":"stockHistory", "Stock Edit History":"stockHistory", "Daily Sales Performance":"sales", "Full Payment Ledger":"tricycle", "Legacy Sales Cleanup":"sales", "Central Sales Management":"sales", "Approve / Disapprove Sales":"sales", "PDF & CSV Reports":"sales",
     "Reports & Approvals":"tricycle", "Administration":"security", "Communication Centre":"communication", "Management Alerts":"overview", "Pending Actions":"sales", "Reports Awaiting Review":"tricycle", "Security Alerts":"security", "Operational Notifications":"communication",
     "Weekly Financial Closing":"stock", "Weekly Reconciliation":"stock", "Cash & Payment Reconciliation":"capital", "Weekly Performance Summary":"stockHistory", "Closing Reports":"stockHistory",
-    "Tricycle & Contract Management":"tricycle", "Driver Contracts":"tricycle", "Create Tricycle Contract":"tricycle", "Record Historical Payment":"tricycle", "Payment Ledger Calendar":"tricycle", "Tricycle Contract Management":"tricycle", "Delete Contract":"tricycle", "Private Tricycle Profit":"tricycle", "Contract Register & Balances":"tricycle", "Weekly Report — Review & Approval":"tricycle", "Owing / Weekly Shortfalls":"tricycle",
+    "Tricycle & Contract Management":"tricycle", "Record Tricycle Sale (Admin)":"tricycle", "Driver Contracts":"tricycle", "Create Tricycle Contract":"tricycle", "Record Historical Payment":"tricycle", "Payment Ledger Calendar":"tricycle", "Tricycle Contract Management":"tricycle", "Delete Contract":"tricycle", "Private Tricycle Profit":"tricycle", "Contract Register & Balances":"tricycle", "Weekly Report — Review & Approval":"tricycle", "Owing / Weekly Shortfalls":"tricycle",
     "Stock & Inventory":"stock", "Stock & Performance":"stock", "Worker Stock Management":"stock", "Purchases & Sales":"stock", "Damage & Loss":"stock", "Profit & Loss":"stock", "All-Time Purchase & Sales Review":"stock",
     "Employee Management":"workers", "Employee Administration":"workers", "Create Employee":"workers", "Employee Directory":"workers", "Create Worker":"workers", "Create Driver":"workers", "Delete Worker":"workers", "Delete Driver":"workers", "Communication Centre":"communication"
   };
