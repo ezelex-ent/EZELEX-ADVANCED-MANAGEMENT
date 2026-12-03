@@ -195,52 +195,6 @@ body.ezx-dark .overview-intro{background:linear-gradient(112deg,#0c1c30,#173d60 
 
 /* Compact OTP panel: retain the code, countdown and security actions without explanatory paragraphs. */
 #otpPanel{padding-top:4px}#otpPanel .otp-expiry{margin-top:0}
-
-/* Executive architectural glass login — composed from the supplied Driver Portal reference */
-#login.login-wrap{--mc-ink:#102b3c;position:relative;isolation:isolate;min-height:100svh;overflow:hidden;display:grid;place-items:center;padding:100px 22px 76px;background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.92),rgba(226,239,244,.42) 32%,transparent 61%),radial-gradient(ellipse at 13% 12%,rgba(255,255,255,.9),transparent 31%),radial-gradient(ellipse at 90% 83%,rgba(71,153,166,.22),transparent 35%),linear-gradient(132deg,#d9e6eb,#eaf1f3 42%,#cfdee5);color:var(--mc-ink)}
-#login.login-wrap:before{content:"";position:absolute;inset:0;z-index:-2;opacity:.56;background-image:linear-gradient(rgba(33,75,91,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(33,75,91,.10) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,black,rgba(0,0,0,.8) 72%,transparent)}
-#login.login-wrap:after{content:"";position:absolute;z-index:-1;width:min(75vw,900px);height:min(75vw,900px);right:-31%;top:42%;border:1.5px solid rgba(8,111,129,.72);border-radius:50%;transform:scaleY(.62) rotate(-12deg);box-shadow:0 0 0 1px rgba(255,255,255,.34),0 0 55px rgba(28,132,145,.08);pointer-events:none}
-#login .login-brand-plaque{position:absolute;top:28px;left:clamp(18px,3vw,38px);display:flex;align-items:center;gap:12px;padding:9px 18px 9px 10px;min-width:235px;height:66px;border-radius:13px;color:#fff;background:linear-gradient(110deg,#0a2939,#102d3c);box-shadow:0 12px 28px rgba(12,39,55,.2),inset 0 1px 0 rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.48)}
-#login .plaque-mark{width:45px;height:45px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.75);border-radius:9px;background:linear-gradient(145deg,#1c6370,#0b3a4b);font-size:26px;font-weight:850;box-shadow:inset 0 1px 0 #ffffff70}
-#login .plaque-name{display:flex;flex-direction:column;gap:3px}#login .plaque-name strong{font-size:15px;letter-spacing:1px}#login .plaque-name span{font-size:8px;letter-spacing:3px;font-weight:800;color:#d1e2e8}
-#login .login-corner-label{position:absolute;right:clamp(18px,3vw,42px);top:48px;color:#315e6c;font-size:10px;letter-spacing:1.5px;font-weight:900}
-#login .login-card{position:relative;isolation:isolate;overflow:visible;width:min(430px,100%);min-height:488px;padding:102px 66px 54px;border:1px solid rgba(255,255,255,.92);border-radius:3px;background:linear-gradient(112deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.22) 47%,rgba(11,38,55,.76) 47.2%,rgba(13,44,62,.84) 100%);box-shadow:0 28px 75px rgba(20,52,68,.24),0 3px 12px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
-#login .login-card:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.62);pointer-events:none;border-radius:1px}
-#login .login-orbit{position:absolute;z-index:-1;border:1px solid rgba(37,145,158,.55);border-radius:50%;pointer-events:none}
-#login .orbit-a{width:470px;height:470px;right:-245px;bottom:-210px;transform:scaleY(.58) rotate(-18deg)}
-#login .orbit-b{width:330px;height:330px;right:-176px;bottom:-140px;transform:scaleY(.65) rotate(24deg);border-color:rgba(255,255,255,.18)}
-#login .login-glass-emblem{position:absolute;z-index:3;top:-54px;left:50%;transform:translateX(-50%);width:105px;height:105px;padding:9px;background:rgba(242,250,251,.72);border:1px solid rgba(255,255,255,.95);border-radius:3px;box-shadow:0 12px 32px rgba(15,52,69,.18),inset 0 1px 0 #fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-#login .login-glass-emblem span{display:grid;place-items:center;width:100%;height:100%;border:1px solid rgba(16,101,116,.8);color:#122f40;font-size:48px;line-height:1;font-weight:900;background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(213,234,238,.46))}
-#login .login-auth{position:relative;z-index:2;padding:0;display:flex;flex-direction:column;min-width:0;color:#f7fbfc;background:transparent}
-#login .login-brand-mini{text-align:center;margin:-30px 0 13px;display:flex;flex-direction:column;gap:3px;color:#f7fbfc}#login .login-brand-mini strong{font-size:11px;letter-spacing:5px}#login .login-brand-mini span{font-size:7px;letter-spacing:3px;color:#d4e2e8}
-#login .login-title-rule{height:2px;width:100%;margin:0 auto 15px;background:linear-gradient(90deg,transparent,#16889a 15%,#2a9baa 85%,transparent);box-shadow:0 0 13px rgba(43,165,177,.3)}
-#login .auth-heading{text-align:center;margin-bottom:23px}#login .auth-heading h2{margin:0;color:#fff;font-size:27px;line-height:1.12;letter-spacing:.2px;font-weight:850;text-transform:uppercase}#login .auth-heading p{margin:6px 0 0;color:#c6d7df;font-size:8px;letter-spacing:1.4px;font-weight:850}
-#login .auth-steps{display:none}
-#login .auth-form label,#login #otpPanel label,#login #recovery label{display:block;color:#dce8ed;font-size:9px;letter-spacing:.7px;font-weight:850;margin:15px 0 6px}
-#login .auth-form input,#login #otpPanel input,#login #recovery input{width:100%;height:49px;margin:0;padding:0 15px;border:1px solid rgba(255,255,255,.72);border-radius:2px;background:rgba(248,252,253,.97);color:#163448;font-size:13px;box-shadow:inset 0 1px 2px rgba(12,38,55,.08)}
-#login .auth-form input:focus,#login #otpPanel input:focus,#login #recovery input:focus{outline:none;border-color:#55c5d0;box-shadow:0 0 0 3px rgba(53,180,193,.2),0 5px 16px rgba(17,87,104,.12)}
-#login .auth-utility-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 13px}
-#login .remember-control{display:flex!important;align-items:center;gap:7px;margin:0!important;color:#dce8ed!important;font-size:8px!important;font-weight:600!important;letter-spacing:0!important}
-#login .remember-control input{width:13px!important;height:13px!important;margin:0!important;accent-color:#1596a7}
-#login .auth-utility-row>a{color:#e5f1f5;font-size:9px;font-weight:800;text-decoration:none}#login .auth-utility-row>a:hover{text-decoration:underline;color:#8ce4e8}
-#login .login-primary{width:100%;min-height:45px;margin:0;padding:11px 14px;border:1px solid rgba(255,255,255,.8);border-radius:2px;color:#fff;background:linear-gradient(100deg,#087d97,#1494a9);box-shadow:0 7px 20px rgba(2,42,59,.25),inset 0 1px 0 rgba(255,255,255,.22);font-size:11px;font-weight:900;letter-spacing:.7px}
-#login .login-primary:hover{filter:brightness(1.09);transform:translateY(-1px)}#login .login-primary span{float:right;font-size:17px;line-height:12px}
-#login .login-secondary{width:100%;min-height:40px;margin-top:9px;border:1px solid rgba(255,255,255,.38);border-radius:2px;background:rgba(255,255,255,.13);color:#f4fafc;font-size:9px;letter-spacing:.6px}
-#login .login-text-button{width:100%;margin-top:7px;background:transparent;color:#d7e7ed;font-size:8px;letter-spacing:1px}
-#login .login-foot{margin-top:22px;text-align:center;color:#d3e1e7;font-size:8px;letter-spacing:.8px;font-weight:800}
-#login .login-bottom-left{position:absolute;bottom:42px;left:clamp(22px,5.8vw,70px);display:flex;align-items:center;gap:9px;padding-top:17px;border-top:2px solid #238394;width:170px;color:#405f6b;font-size:9px;font-weight:900;letter-spacing:.7px}#login .login-bottom-left b{color:#168295}
-#login .login-bottom-note{position:absolute;right:clamp(20px,5vw,62px);bottom:43px;display:flex;align-items:center;gap:9px;color:#426471;font-size:9px;font-weight:900;letter-spacing:1px}#login .login-bottom-note i{width:7px;height:7px;border-radius:50%;background:#1b9a7c;box-shadow:0 0 0 4px rgba(27,154,124,.13)}
-#login .notice{margin:0 0 10px;padding:9px 10px;border-radius:2px;font-size:11px}#login .notice.error{background:rgba(255,229,226,.96);color:#a22c34}
-#login .otp-heading-row{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 13px;text-align:left}#login .otp-symbol{width:35px;height:35px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#a8e7e8;font-size:20px}
-#login .otp-heading-row h3{margin:0;color:#fff;font-size:16px;letter-spacing:1px}#login .otp-heading-row p{margin:3px 0 0;color:#c6d7df;font-size:8px;letter-spacing:1px}
-#login .otp-expiry{margin:0 0 10px;padding:8px 10px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#dce9ee;border-radius:2px;font-size:8px;letter-spacing:1px}#login .otp-expiry strong{float:right;color:#fff;font-size:11px}
-#login #otpPanel[hidden],#login #passwordForm[hidden],#login #recovery[hidden]{display:none!important}
-#login .recovery-auth{margin-top:5px}
-@media(max-width:700px){#login.login-wrap{min-height:100svh;padding:112px 16px 84px}#login .login-brand-plaque{top:16px;left:14px;min-width:188px;height:55px;padding:7px 12px 7px 8px}#login .plaque-mark{width:39px;height:39px;font-size:22px}#login .plaque-name strong{font-size:12px}#login .plaque-name span{font-size:7px}#login .login-corner-label{top:35px;right:15px;font-size:8px;letter-spacing:.7px}#login .login-card{width:min(430px,100%);min-height:0;padding:91px 30px 34px}#login .login-glass-emblem{width:88px;height:88px;top:-45px;padding:7px}#login .login-glass-emblem span{font-size:40px}#login .login-brand-mini{margin-top:-22px}#login .auth-heading h2{font-size:24px}#login .login-bottom-left{bottom:22px;left:20px;font-size:8px;width:142px}#login .login-bottom-note{bottom:25px;right:18px;font-size:7px;letter-spacing:.4px}}
-@media(max-width:390px){#login .login-card{padding-left:22px;padding-right:22px}#login .login-corner-label{font-size:7px}#login .login-bottom-note{display:none}}
-@media(prefers-reduced-motion:no-preference){#login .login-card{animation:mcGlassRise .8s cubic-bezier(.2,.75,.25,1) both}#login .login-glass-emblem{animation:mcEmblemFloat 5s ease-in-out infinite}@keyframes mcGlassRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes mcEmblemFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}}
-@media(prefers-reduced-motion:reduce){#login .login-card,#login .login-glass-emblem{animation:none!important}}
-
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -291,334 +245,192 @@ body.ezx-dark .ez-capital-form input{background:#1d3048;color:var(--ink);border-
 </style>
 
 
-<style id="ezelex-management-glass-login">
-:root{--mc-glass-ink:#f7fbff;--mc-glass-muted:#b9c9dc;--mc-glass-line:rgba(255,255,255,.2)}
-#login.login-wrap{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:clamp(14px,3vw,42px);background:radial-gradient(ellipse at 14% 12%,rgba(44,154,173,.34),transparent 32%),radial-gradient(ellipse at 88% 82%,rgba(48,101,174,.34),transparent 35%),linear-gradient(135deg,#07182d 0%,#102b49 48%,#0b4554 100%)}
-#login.login-wrap:before,#login.login-wrap:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(1px);pointer-events:none}
-#login.login-wrap:before{width:min(48vw,620px);aspect-ratio:1;left:-15%;top:-28%;border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 38px rgba(255,255,255,.018),0 0 0 86px rgba(255,255,255,.014)}
-#login.login-wrap:after{width:min(40vw,520px);aspect-ratio:1;right:-13%;bottom:-34%;border:1px solid rgba(132,224,228,.18);box-shadow:0 0 0 34px rgba(132,224,228,.025),0 0 0 78px rgba(132,224,228,.018)}
-#login .login-card{width:min(1020px,100%);min-height:min(650px,calc(100svh - 48px));display:grid;grid-template-columns:minmax(0, .92fr) minmax(390px,1.08fr);padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.28);border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07));backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%);box-shadow:0 35px 100px rgba(0,8,22,.48),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.08)}
-#login .login-showcase{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;padding:clamp(28px,4vw,54px);color:#fff;background:linear-gradient(155deg,rgba(7,26,48,.84),rgba(13,75,91,.56) 70%,rgba(26,92,112,.38));border-right:1px solid rgba(255,255,255,.18)}
-#login .login-showcase:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.1),transparent 42%),radial-gradient(circle at 80% 78%,rgba(74,210,201,.22),transparent 35%)}
-#login .login-brand{display:flex;align-items:center;gap:13px;margin:0}
-#login .login-brand .logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff7dc,#d8b65e 70%,#a77b2e);color:#102b45;font-size:18px;box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px 0 #fff}
-#login .login-brand strong{font-size:13px;letter-spacing:1.5px;color:#fff}
-#login .login-brand small{font-size:9px;letter-spacing:2.4px;color:#bcd4e4;margin-top:5px}
-#login .showcase-copy{position:relative;z-index:2;margin:48px 0 0}
-#login .showcase-copy .eyebrow{font-size:10px;letter-spacing:3px;color:#9de4df}
-#login .showcase-copy h1{font-size:clamp(38px,5vw,58px);line-height:1.02;letter-spacing:-2.4px;font-weight:760;margin:18px 0 23px;color:#fff}
-#login .showcase-rule{width:62px;height:3px;border-radius:3px;background:linear-gradient(90deg,#e5c77c,#68d3ca);box-shadow:0 0 18px rgba(104,211,202,.5)}
-#login .showcase-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-#login .showcase-tags span{padding:8px 10px;border:1px solid rgba(255,255,255,.19);border-radius:30px;background:rgba(255,255,255,.07);color:#e2f1f8;font-size:9px;letter-spacing:1.2px;font-weight:800;backdrop-filter:blur(10px)}
-#login .glass-emblem{position:absolute;right:-34px;bottom:88px;width:245px;height:245px;display:grid;place-items:center;opacity:.78;pointer-events:none}
-#login .emblem-ring{position:absolute;border:1px solid rgba(193,248,245,.27);border-radius:50%;transform:rotate(-25deg) scaleY(.72);box-shadow:inset 0 0 28px rgba(111,221,218,.04),0 0 30px rgba(90,205,205,.06)}
-#login .ring-one{inset:12px}.ring-two{inset:38px;transform:rotate(38deg) scaleY(.82);border-color:rgba(240,215,153,.25)}
-#login .emblem-core{width:82px;height:82px;border-radius:25px;display:grid;place-items:center;color:#f5e4b8;font-size:24px;font-weight:900;letter-spacing:2px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.4);box-shadow:0 15px 45px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(14px)}
-#login .emblem-glint{position:absolute;width:7px;height:7px;top:38px;right:67px;border-radius:50%;background:#c6fffa;box-shadow:0 0 18px 7px rgba(150,255,246,.48)}
-#login .showcase-foot{display:flex;align-items:center;gap:9px;color:#b7d0df;font-size:9px;letter-spacing:1.5px;font-weight:800;position:relative;z-index:2}
-#login .secure-indicator{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#59e1b1;box-shadow:0 0 0 4px rgba(89,225,177,.13),0 0 14px rgba(89,225,177,.7)}
-#login .login-auth{position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4.2vw,58px);background:linear-gradient(145deg,rgba(248,252,255,.94),rgba(231,243,248,.88));color:#152c45;min-width:0}
-#login .auth-topline{display:flex;align-items:center;gap:9px;color:#59718a;font-size:9px;font-weight:900;letter-spacing:1.8px;margin-bottom:34px}
-#login .auth-lock{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:#e3f0f3;color:#147b80;font-size:10px}
-#login .auth-encrypted{margin-left:auto;padding:6px 8px;border:1px solid #d5e5e8;border-radius:30px;color:#187b72;background:rgba(255,255,255,.65);font-size:8px;letter-spacing:1px}
-#login .auth-heading h2{font-size:clamp(23px,3vw,30px);font-weight:780;letter-spacing:-.9px;color:#102b48;margin:0 0 6px}
-#login .auth-heading p{font-size:12px;color:#708398;margin:0 0 23px}
-#login .auth-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 23px}
-#login .auth-step{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:10px;border:1px solid #dce6ed;background:rgba(255,255,255,.56);color:#9aa9b7;transition:.2s ease}
-#login .auth-step i{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#eaf0f4;font-style:normal;font-size:9px;font-weight:900}
-#login .auth-step span{font-size:8px;letter-spacing:1px;font-weight:900}
-#login .auth-step.active{color:#155d75;border-color:#9ccfd0;background:linear-gradient(120deg,#e7f5f4,#f5fbfb);box-shadow:0 4px 13px rgba(22,116,126,.08)}
-#login .auth-step.active i{background:linear-gradient(135deg,#17627e,#13877f);color:#fff}
-#login .auth-step.complete{color:#16815e;border-color:#b8e3d2;background:#f0faf5}
-#login .auth-step.complete i{background:#d9f4e8;color:#147a58}
-#login .auth-form label,#login #otpPanel label,#login #recovery label{display:block;color:#40576d;font-size:10px;letter-spacing:.55px;font-weight:850;margin:15px 0 7px}
-#login .auth-form input,#login #otpPanel input,#login #recovery input{width:100%;height:50px;margin:0;padding:0 15px;border:1px solid #d3dfe8;border-radius:11px;background:rgba(255,255,255,.83);color:#132e49;font-size:14px;box-shadow:inset 0 1px 2px rgba(22,51,75,.035);transition:border-color .18s,box-shadow .18s}
-#login .auth-form input:focus,#login #otpPanel input:focus,#login #recovery input:focus{outline:none;border-color:#268e9a;box-shadow:0 0 0 4px rgba(38,142,154,.12),0 5px 16px rgba(17,87,104,.07)}
-#login #password{letter-spacing:.12em}
-#login .login-primary{height:51px;border-radius:11px;margin-top:22px;padding:0 17px;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(105deg,#123e68,#126f7c 72%,#15918b);color:#fff;font-size:12px;font-weight:850;letter-spacing:.35px;box-shadow:0 10px 22px rgba(19,83,113,.2),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .18s,box-shadow .18s,filter .18s}
-#login .login-primary:hover{transform:translateY(-1px);box-shadow:0 14px 27px rgba(19,83,113,.26)}
-#login .login-primary:disabled{opacity:.6;cursor:wait;transform:none}
-#login .login-secondary{height:44px;border:1px solid #d7e3eb;background:rgba(255,255,255,.65);color:#34546d;border-radius:10px;font-size:11px;margin-top:10px}
-#login .login-text-button{display:block;width:100%;margin-top:8px;padding:9px;background:transparent;color:#708398;font-size:10px;font-weight:750}
-#login .notice{padding:11px 12px;border-radius:10px;background:#e8f3fa;color:#315b78;border:1px solid #d6e7f2;font-size:11px;margin:0 0 13px}
-#login .notice.error{background:#fff0ef;border-color:#f3cfcc;color:#a12e32}
-#login .small{margin:17px 0 0;text-align:center;font-size:10px!important;color:#8394a5}
-#login .small a{color:#176f82;text-decoration:none;font-weight:850}
-#login .small a:hover{text-decoration:underline}
-#login .login-foot{display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid rgba(42,82,110,.1);padding-top:17px;margin-top:25px;color:#8799a9;font-size:8px;letter-spacing:1.25px;font-weight:850}
-#login .otp-auth-panel{padding:1px 0 0}
-#login .otp-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#e3f5f2,#dcebf8);color:#167c7c;font-size:23px;margin-bottom:13px}
-#login .otp-auth-panel h3{font-size:18px;color:#173550;margin:0 0 5px}
-#login .otp-helper{font-size:11px;color:#788b9d;margin:0 0 15px}
-#login .otp-expiry{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #f0dfb8;border-radius:8px;background:#fff8e9;color:#94702b;font-size:9px!important;font-weight:850;letter-spacing:.65px;margin:0 0 6px!important}
-#login .otp-expiry strong{font-size:11px;color:#8c5d13;letter-spacing:1px}
-#login #otp{height:62px!important;text-align:center;font-size:25px!important;letter-spacing:.58em;padding-left:calc(.58em + 15px)!important;font-weight:850;color:#143b58}
-#login #resendButton{width:100%}
-#login #cancelButton{min-height:34px}
-#login .recovery-auth{margin-top:12px;padding-top:13px;border-top:1px solid #dce6ed}
-#login .recovery-auth .login-primary{width:100%}
-#login .recovery-auth .login-secondary{width:100%}
-#login .login-auth:after{content:"";position:absolute;right:20px;top:18px;width:95px;height:95px;border-radius:50%;border:1px solid rgba(36,125,145,.08);box-shadow:0 0 0 12px rgba(36,125,145,.025),0 0 0 25px rgba(36,125,145,.018);pointer-events:none}
-@media(max-width:760px){#login.login-wrap{padding:12px;min-height:100svh}#login .login-card{grid-template-columns:1fr;max-width:500px;min-height:0;border-radius:22px}#login .login-showcase{min-height:190px;padding:22px 24px 20px;border-right:0;border-bottom:1px solid rgba(255,255,255,.18)}#login .login-brand .logo{width:40px;height:40px}#login .showcase-copy{margin:23px 0 0}#login .showcase-copy h1{font-size:32px;margin:8px 0 12px;letter-spacing:-1.2px}#login .showcase-copy h1 br{display:none}#login .showcase-tags{margin-top:12px;gap:6px}#login .showcase-tags span{padding:6px 8px;font-size:8px}#login .glass-emblem{width:150px;height:150px;right:-18px;bottom:-24px;opacity:.55}#login .emblem-core{width:56px;height:56px;border-radius:18px;font-size:17px}#login .showcase-foot{position:absolute;right:20px;top:30px;font-size:7px}#login .login-auth{padding:25px 24px 22px}#login .auth-topline{margin-bottom:22px}#login .auth-heading h2{font-size:23px}#login .login-foot{margin-top:20px}}
-@media(max-width:390px){#login.login-wrap{padding:8px}#login .login-card{border-radius:18px}#login .login-showcase{padding:18px 18px 17px;min-height:174px}#login .showcase-copy h1{font-size:28px}#login .login-auth{padding:20px 18px}#login .auth-step{padding:8px 7px;gap:6px}#login .auth-step span{font-size:7px}}
-@media(prefers-reduced-motion:reduce){#login *{transition:none!important;animation:none!important}}
-</style>
-
-<style id="ezelex-management-executive-atmosphere">
-/* MANAGEMENT SIGN-IN — distinct executive environment; no worker/driver grid or orbital motif */
+<style id="ezelex-management-executive-login">
 #login.login-wrap{
- background:
-  radial-gradient(ellipse at 50% 42%,rgba(35,91,104,.36) 0%,rgba(20,49,61,.18) 28%,transparent 58%),
-  radial-gradient(ellipse at 12% 82%,rgba(130,91,53,.17) 0%,transparent 34%),
-  radial-gradient(ellipse at 91% 15%,rgba(34,105,116,.18) 0%,transparent 31%),
-  linear-gradient(128deg,#07131d 0%,#0b1b27 39%,#101f2a 68%,#080f18 100%) !important;
- color:#edf4f4;
+ --mg-ink:#101e27;--mg-silver:#dfe5e2;--mg-gold:#c7ad82;
+ position:relative;isolation:isolate;min-height:100svh;overflow:hidden;
+ display:grid;place-items:center;padding:120px 22px 94px;color:#f6f6f1;
+ background:#101a23 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjEwMDAiIHZpZXdCb3g9IjAgMCAxNjAwIDEwMDAiPgo8ZGVmcz4KIDxsaW5lYXJHcmFkaWVudCBpZD0iYmFzZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMwODBlMTUiLz48c3RvcCBvZmZzZXQ9Ii40OCIgc3RvcC1jb2xvcj0iIzE3MjQyZCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMTIxYSIvPjwvbGluZWFyR3JhZGllbnQ+CiA8cmFkaWFsR3JhZGllbnQgaWQ9Indhcm0iIGN4PSI3MiUiIGN5PSIxOCUiIHI9IjcwJSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I1OWE3MiIgc3RvcC1vcGFjaXR5PSIuMjIiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzY4NzM3YSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjEyMWEiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImxlZnRQbGFuZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNkNmRjZGEiIHN0b3Atb3BhY2l0eT0iLjA3NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdkOGE5MCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0icmlnaHRQbGFuZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIHN0b3AtY29sb3I9IiNjOGQxZDIiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Q2ZDlkNSIgc3RvcC1vcGFjaXR5PSIuMDciLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjEwMDAiIGZpbGw9InVybCgjYmFzZSkiLz4KPHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iMTAwMCIgZmlsbD0idXJsKCN3YXJtKSIvPgo8cGF0aCBkPSJNMCAwSDU5MEwyNzAgMTAwMEgwWiIgZmlsbD0idXJsKCNsZWZ0UGxhbmUpIi8+CjxwYXRoIGQ9Ik0xMTcwIDBIMTYwMFYxMDAwSDEzMDBaIiBmaWxsPSJ1cmwoI3JpZ2h0UGxhbmUpIi8+CjxwYXRoIGQ9Ik0zODAgMEwxNDUgMTAwME0xMjEwIDBMMTM5MCAxMDAwIiBzdHJva2U9IiNlMmU2ZTIiIHN0cm9rZS1vcGFjaXR5PSIuMTAiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMCAxNzhIMTYwME0wIDgxNUgxNjAwIiBzdHJva2U9IiNkOGRmZGMiIHN0cm9rZS1vcGFjaXR5PSIuMDc1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHBhdGggZD0iTTc4IDBWMTAwME0xMTggMFYxMDAwTTE0ODIgMFYxMDAwTTE1MjUgMFYxMDAwIiBzdHJva2U9IiNkY2U0ZTEiIHN0cm9rZS1vcGFjaXR5PSIuMDY1IiBzdHJva2Utd2lkdGg9IjEiLz4KPGVsbGlwc2UgY3g9IjExNzAiIGN5PSIxNjAiIHJ4PSI1MDAiIHJ5PSIzNjAiIGZpbGw9IiNjNWE3N2MiIG9wYWNpdHk9Ii4wMzUiLz4KPHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iMTAwMCIgZmlsbD0iIzAyMDcwYiIgb3BhY2l0eT0iLjEyIi8+Cjwvc3ZnPg==") center/cover no-repeat!important;
 }
 #login.login-wrap:before{
- content:"";position:absolute;inset:0;z-index:-2;opacity:1;
- background:
-  linear-gradient(112deg,transparent 0 18%,rgba(255,255,255,.025) 18.1%,transparent 18.5% 74%,rgba(255,255,255,.035) 74.2%,transparent 74.6%),
-  linear-gradient(90deg,transparent 0 9%,rgba(195,157,105,.10) 9.1%,transparent 9.25% 90%,rgba(195,157,105,.07) 90.1%,transparent 90.3%),
-  radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.075),transparent 56%);
- background-size:100% 100%;
- mask-image:linear-gradient(180deg,black,black 78%,transparent);
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(4,9,14,.16),transparent 25%,rgba(4,9,14,.06) 65%,rgba(3,8,13,.34));
 }
-#login.login-wrap:after{
- content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;right:auto;top:auto;
- border:0;border-radius:0;transform:none;box-shadow:none;pointer-events:none;
- background:
-  linear-gradient(90deg,transparent 0 7%,rgba(198,160,108,.16) 7.1%,transparent 7.3%),
-  linear-gradient(90deg,transparent 0 93%,rgba(198,160,108,.12) 93.1%,transparent 93.3%),
-  linear-gradient(180deg,transparent 0 16%,rgba(255,255,255,.035) 16.1%,transparent 16.3% 82%,rgba(255,255,255,.025) 82.1%,transparent 82.3%);
+#login.login-wrap:after{content:none!important}
+#login .management-login-masthead{position:absolute;inset:0 0 auto;height:120px;pointer-events:none}
+#login .management-brand-plaque{
+ position:absolute;top:25px;left:clamp(18px,3.8vw,54px);height:70px;min-width:260px;
+ display:flex;align-items:center;gap:13px;padding:10px 17px 10px 12px;
+ border:1px solid rgba(213,220,214,.48);border-radius:8px;
+ background:linear-gradient(112deg,rgba(13,26,34,.94),rgba(30,43,48,.76));
+ box-shadow:0 14px 36px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.19);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
 }
-#login .login-brand-plaque{
- background:linear-gradient(120deg,rgba(13,34,46,.92),rgba(18,43,54,.82)) !important;
- border:1px solid rgba(201,171,124,.45) !important;
- box-shadow:0 14px 38px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15) !important;
+#login .management-brand-mark{
+ width:46px;height:46px;display:grid;place-items:center;border-radius:5px;
+ color:#192e36;background:linear-gradient(145deg,#f0f0e9,#c5cbc5);
+ border:1px solid rgba(255,255,255,.9);font-size:30px;font-weight:900;
+ box-shadow:inset 0 1px 2px white,0 3px 10px rgba(0,0,0,.22)
 }
-#login .plaque-mark{background:linear-gradient(145deg,#244f58,#112c39)!important;border-color:rgba(211,185,143,.8)!important}
-#login .login-corner-label{color:#c4a879!important;letter-spacing:2px!important}
+#login .management-brand-name{display:flex;flex-direction:column;gap:3px;color:#f4f5ef}
+#login .management-brand-name strong{font-size:15px;letter-spacing:.7px}
+#login .management-brand-name small{font-size:8px;letter-spacing:3px;color:#c4c9c3}
+#login .management-corner-label{
+ position:absolute;right:clamp(18px,3.8vw,54px);top:47px;
+ color:#d8c5a3;font-size:9px;font-weight:800;letter-spacing:2px
+}
 #login .login-card{
- width:min(456px,100%);min-height:500px;padding:105px 62px 48px;
- border:1px solid rgba(219,226,223,.44)!important;border-radius:8px!important;
- background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055) 34%,rgba(9,23,33,.78) 100%)!important;
- box-shadow:0 35px 100px rgba(0,0,0,.52),0 0 0 1px rgba(202,169,117,.12),inset 0 1px 0 rgba(255,255,255,.36)!important;
- backdrop-filter:blur(30px) saturate(135%)!important;-webkit-backdrop-filter:blur(30px) saturate(135%)!important;
-}
-#login .login-card:before{inset:8px;border:1px solid rgba(230,236,232,.24)!important;border-radius:4px}
-#login .login-card:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.11),transparent 29%,transparent 72%,rgba(198,160,108,.08))}
-#login .login-orbit{display:none!important}
-#login .login-glass-emblem{
- width:100px;height:100px;top:-51px;padding:8px;border-radius:12px!important;
- background:linear-gradient(145deg,rgba(246,249,246,.82),rgba(190,211,210,.54))!important;
- border:1px solid rgba(255,255,255,.75)!important;
- box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 #fff!important;
-}
-#login .login-glass-emblem span{
- border:1px solid rgba(167,135,88,.8)!important;border-radius:6px;color:#102b38!important;
- background:linear-gradient(145deg,#f1f4ef,#cbdcda)!important;
-}
-#login .login-brand-mini strong{letter-spacing:5px;color:#f4f3ed}
-#login .login-brand-mini span{color:#c8b28c}
-#login .login-title-rule{background:linear-gradient(90deg,transparent,#b89a6a 18%,#4e9ca1 82%,transparent)!important;box-shadow:0 0 18px rgba(77,160,164,.22)!important}
-#login .auth-heading h2{font-size:25px!important;letter-spacing:1.1px!important}
-#login .auth-heading p{color:#c6b38e!important;letter-spacing:2px!important}
-#login .auth-form label,#login #otpPanel label,#login #recovery label{color:#d4dfe0!important;letter-spacing:1.1px!important}
-#login .auth-form input,#login #otpPanel input,#login #recovery input{
- border-radius:7px!important;border:1px solid rgba(255,255,255,.38)!important;
- background:rgba(239,245,243,.96)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.09)!important;
-}
-#login .login-primary{
- border-radius:7px!important;border:1px solid rgba(220,194,151,.78)!important;
- background:linear-gradient(105deg,#997b4f,#b59667 45%,#187d87 100%)!important;
- box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28)!important;
-}
-#login .login-secondary{border-radius:7px!important;border-color:rgba(206,184,145,.38)!important;background:rgba(255,255,255,.07)!important}
-#login .login-bottom-left{border-color:#b49769!important;color:#c6d1d1!important}
-#login .login-bottom-left b{color:#d1b17c!important}
-#login .login-bottom-note{color:#b9c7c8!important}
-#login .login-bottom-note i{background:#55b6a2!important;box-shadow:0 0 0 4px rgba(85,182,162,.13)!important}
-@media(max-width:700px){
- #login.login-wrap{padding:110px 16px 82px}
- #login .login-card{min-height:0;padding:91px 30px 34px}
-}
-</style>
-
-<style id="ezelex-management-obsidian-mirror">
-#login.login-wrap{
- --mirror-white:rgba(244,253,255,.92);--mirror-silver:rgba(205,229,236,.68);--mirror-gold:#e7c98c;
- position:relative;isolation:isolate;min-height:100svh;overflow:hidden;display:grid;place-items:center;
- padding:100px 22px 116px;color:#f4fbfc;
- background:
-  radial-gradient(ellipse 38% 52% at 50% 43%,rgba(24,116,133,.28),transparent 74%),
-  radial-gradient(ellipse 28% 38% at 13% 77%,rgba(193,139,76,.20),transparent 72%),
-  radial-gradient(ellipse 32% 42% at 88% 17%,rgba(35,132,153,.22),transparent 74%),
-  linear-gradient(118deg,#030b14 0%,#071a29 28%,#102d3a 52%,#061522 77%,#020912 100%)!important;
-}
-#login.login-wrap:before{
- content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
- background:
-  linear-gradient(116deg,transparent 0 17%,rgba(255,255,255,.045) 17.08%,transparent 17.45% 27%,rgba(214,174,111,.09) 27.1%,transparent 27.35%),
-  linear-gradient(64deg,transparent 0 66%,rgba(255,255,255,.045) 66.1%,transparent 66.5%),
-  repeating-linear-gradient(90deg,transparent 0 145px,rgba(113,203,214,.045) 146px,transparent 148px),
-  linear-gradient(180deg,rgba(0,0,0,.22),transparent 30%,rgba(0,0,0,.16) 72%,rgba(0,0,0,.56));
-}
-#login.login-wrap:after{
- content:"";position:absolute;z-index:-1;pointer-events:none;inset:auto -8% -22% -8%;height:42%;
- background:
-  linear-gradient(180deg,transparent,rgba(60,166,181,.09) 20%,rgba(3,12,20,.68) 100%),
-  repeating-linear-gradient(90deg,transparent 0 155px,rgba(212,234,236,.10) 156px,transparent 158px);
- transform:perspective(700px) rotateX(58deg);transform-origin:bottom;
- border-top:1px solid rgba(208,235,239,.25);
-}
-#login .login-brand-plaque{
- top:25px;left:clamp(20px,3.5vw,48px);height:66px;min-width:246px;
- background:linear-gradient(110deg,rgba(5,27,42,.83),rgba(16,69,82,.56))!important;
- border:1px solid rgba(187,227,232,.55)!important;border-radius:12px;
- box-shadow:0 20px 55px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.34)!important;
- backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);
-}
-#login .plaque-mark{background:linear-gradient(145deg,#147d8a,#092a3b)!important;border-color:rgba(235,205,151,.9)!important}
-#login .login-corner-label{top:47px;right:clamp(20px,3.5vw,48px);color:#e8d1a4!important;letter-spacing:2.2px!important}
-#login .login-card{
- width:min(474px,100%);min-height:500px;padding:104px 62px 47px;position:relative;isolation:isolate;overflow:visible;
- border-radius:15px!important;border:1px solid rgba(249,255,255,.88)!important;
- background:
-  linear-gradient(112deg,rgba(245,253,255,.34) 0%,rgba(184,221,229,.18) 18%,rgba(255,255,255,.07) 39%,rgba(5,34,51,.42) 40%,rgba(4,25,42,.70) 100%)!important;
- box-shadow:
-  0 42px 110px rgba(0,0,0,.58),
-  0 0 0 1px rgba(128,215,226,.22),
-  0 0 42px rgba(81,206,221,.13),
-  inset 0 2px 2px rgba(255,255,255,.86),
-  inset 0 -2px 2px rgba(4,19,29,.62),
-  inset 2px 0 2px rgba(255,255,255,.48),
-  inset -2px 0 2px rgba(255,255,255,.18)!important;
- backdrop-filter:blur(34px) saturate(185%) contrast(108%)!important;
- -webkit-backdrop-filter:blur(34px) saturate(185%) contrast(108%)!important;
+ position:relative;isolation:isolate;overflow:visible;
+ width:min(486px,100%);padding:82px 58px 35px;min-height:0;
+ border:1px solid rgba(244,247,239,.84);border-radius:12px;
+ background:linear-gradient(112deg,rgba(218,227,223,.25) 0%,rgba(160,177,176,.17) 35%,rgba(255,255,255,.055) 48%,rgba(14,30,39,.86) 48.2%,rgba(11,25,34,.93) 100%)!important;
+ box-shadow:0 34px 88px rgba(0,0,0,.48),0 0 0 1px rgba(215,224,220,.10),
+ inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(0,0,0,.55),
+ inset 1px 0 0 rgba(255,255,255,.38),inset -1px 0 0 rgba(255,255,255,.12)!important;
+ backdrop-filter:blur(25px) saturate(135%);-webkit-backdrop-filter:blur(25px) saturate(135%);
 }
 #login .login-card:before{
- content:"";position:absolute;inset:7px;z-index:-1;pointer-events:none;border-radius:9px;
- border:1px solid rgba(242,253,255,.52);
- background:
-  linear-gradient(128deg,rgba(255,255,255,.16),transparent 24%,transparent 68%,rgba(113,209,221,.08)),
-  linear-gradient(180deg,rgba(255,255,255,.12),transparent 18%,transparent 82%,rgba(0,0,0,.12));
+ content:"";position:absolute;z-index:-1;inset:7px;border:1px solid rgba(246,249,242,.30);
+ border-radius:7px;pointer-events:none;
+ background:linear-gradient(127deg,rgba(255,255,255,.11),transparent 26%,transparent 75%,rgba(255,255,255,.035));
 }
 #login .login-card:after{
- content:"";position:absolute;z-index:0;pointer-events:none;inset:0;border-radius:15px;overflow:hidden;
- background:
-  linear-gradient(112deg,transparent 0 25%,rgba(255,255,255,.18) 29%,rgba(255,255,255,.035) 34%,transparent 39%),
-  linear-gradient(90deg,rgba(255,255,255,.10),transparent 2.5%,transparent 97%,rgba(255,255,255,.12));
- opacity:.75;
+ content:"";position:absolute;z-index:0;inset:0;border-radius:12px;pointer-events:none;
+ background:linear-gradient(112deg,transparent 0 26%,rgba(255,255,255,.15) 31%,rgba(255,255,255,.025) 36%,transparent 42%);
 }
-#login .login-auth{z-index:2}
-#login .login-orbit{display:none!important}
-#login .login-glass-emblem{
- top:-56px;width:108px;height:108px;padding:7px;border-radius:13px!important;
- background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(169,211,217,.56))!important;
- border:1px solid rgba(255,255,255,.95)!important;
- box-shadow:0 22px 48px rgba(0,0,0,.46),0 0 25px rgba(101,220,228,.28),inset 0 2px 2px white!important;
+#login .login-card>*{position:relative;z-index:1}
+#login .login-brand{justify-content:center;gap:11px;margin:0 0 12px}
+#login .login-brand .logo{
+ width:58px;height:58px;display:grid;place-items:center;border-radius:5px;
+ background:linear-gradient(145deg,#e7e9e1,#bdc7c3);color:#142b35;
+ border:1px solid rgba(255,255,255,.95);font-size:34px;font-weight:900;
+ box-shadow:0 9px 24px rgba(0,0,0,.32),inset 0 1px 1px #fff
 }
-#login .login-glass-emblem span{
- border:1px solid rgba(12,100,117,.8)!important;border-radius:8px!important;
- background:linear-gradient(145deg,#f6ffff 0%,#b6d6dc 48%,#edf9f8 100%)!important;
- color:#092b3d!important;text-shadow:0 1px 0 white;
+#login .login-brand>div:last-child{display:none}
+#login .eyebrow{
+ margin:0 0 11px;text-align:center;color:#d5c19c;font-size:9px;
+ font-weight:800;letter-spacing:2.2px
 }
-#login .login-brand-mini{margin-top:-29px}
-#login .login-brand-mini strong{font-size:12px;letter-spacing:6px;color:#fff}
-#login .login-brand-mini span{color:#e7c98c;letter-spacing:3px}
-#login .login-title-rule{height:2px;background:linear-gradient(90deg,transparent,#f4e0b5 18%,#59d8df 82%,transparent)!important;box-shadow:0 0 22px rgba(85,222,232,.45)!important}
-#login .auth-heading h2{font-size:26px!important;letter-spacing:1px!important;text-shadow:0 3px 18px rgba(0,0,0,.28)}
-#login .auth-heading p{color:#e8d3a8!important;letter-spacing:2px!important}
-#login .auth-form label,#login #otpPanel label,#login #recovery label{color:#edf8f8!important;letter-spacing:1px!important}
-#login .auth-form input,#login #otpPanel input,#login #recovery input{
- height:51px;border-radius:7px!important;border:1px solid rgba(246,255,255,.88)!important;
- background:linear-gradient(105deg,rgba(247,253,253,.98),rgba(215,235,237,.94))!important;color:#102f40!important;
- box-shadow:inset 0 2px 5px rgba(0,23,36,.12),0 5px 18px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.16)!important;
+#login .login-card h1{
+ margin:0 0 8px;text-align:center;color:#f6f6f1;font-size:25px;
+ font-weight:800;letter-spacing:.35px
 }
-#login .auth-utility-row>a{color:#f1d9a8!important}
-#login .remember-control{color:#eff8f7!important}
+#login #intro{display:none!important}
+#login #notice{margin:12px 0 14px}
+#login .login-card label{
+ display:block;margin:14px 0 7px;color:#e0e5df;font-size:9px;
+ font-weight:800;letter-spacing:1.2px;text-transform:uppercase
+}
+#login .login-card input{
+ width:100%;height:54px;padding:0 16px;border-radius:5px;
+ border:1px solid rgba(255,255,255,.88);background:linear-gradient(105deg,#e7ebe7,#d6dfdc);
+ color:#172d35;font-size:13px;outline:none;
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.12)
+}
+#login .login-card input:focus{border-color:#d6c19b;box-shadow:0 0 0 3px rgba(199,173,130,.18),inset 0 1px 3px rgba(0,0,0,.10)}
 #login .login-primary{
- min-height:49px;border-radius:7px!important;border:1px solid rgba(255,244,211,.96)!important;
- background:linear-gradient(105deg,#8c6738 0%,#d4ae6d 22%,#f6e2b0 48%,#c59b58 73%,#805b31 100%)!important;
- color:#0b2a3b!important;font-size:12px;letter-spacing:1.2px;
- box-shadow:0 13px 32px rgba(0,0,0,.36),0 0 24px rgba(239,201,131,.28),inset 0 2px 1px rgba(255,255,255,.86),inset 0 -2px 2px rgba(99,65,26,.3)!important;
- text-shadow:0 1px 0 rgba(255,255,255,.38);
+ width:100%;min-height:54px;margin-top:20px;padding:14px 18px;border-radius:5px;
+ color:#172a31;background:linear-gradient(105deg,#a78e68,#d6c19c 48%,#b39b75);
+ border:1px solid rgba(245,231,204,.88);font-size:11px;font-weight:900;
+ letter-spacing:1.4px;text-transform:uppercase;
+ box-shadow:0 9px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.65);
+ transition:filter .18s,transform .18s
 }
-#login .login-primary span{color:#0b2a3b}
-#login .login-secondary{border-radius:7px!important;border:1px solid rgba(222,244,245,.55)!important;background:rgba(255,255,255,.10)!important;color:#f5fbfb!important}
-#login .login-text-button{color:#e1eeee!important}
-#login .otp-heading-row h3{color:#fff}
-#login .otp-heading-row p{color:#e6cc96}
-#login .otp-expiry{border-color:rgba(235,207,153,.56);background:rgba(255,255,255,.10);color:#f0f7f6}
-#login .otp-expiry strong{color:#ffe0a0}
-#login .login-bottom-left{bottom:28px;left:clamp(22px,4vw,54px);border-color:#e3c78f;color:#e7f3f3}
-#login .login-bottom-left b{color:#e3c78f}
-#login .login-bottom-note{bottom:32px;right:clamp(22px,4vw,54px);color:#e7eeee}
-#login .login-bottom-note i{background:#62d8c2;box-shadow:0 0 0 4px rgba(98,216,194,.16),0 0 16px rgba(98,216,194,.5)}
-#login .management-capabilities{display:none!important}
+#login .login-primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#login .login-secondary{
+ width:100%;min-height:43px;margin-top:9px;padding:11px 14px;border-radius:5px;
+ color:#e7ece7;background:rgba(255,255,255,.075);
+ border:1px solid rgba(224,232,225,.32);font-size:10px;font-weight:750
+}
+#login .small{margin:13px 0 0;text-align:right;font-size:10px}
+#login .small a{color:#e2cda9;text-decoration:none;font-weight:700}
+#login .login-foot{
+ margin-top:20px;padding-top:13px;border-top:1px solid rgba(225,231,222,.22);
+ text-align:center;color:#bdc7c2;font-size:8px;font-weight:800;letter-spacing:1.8px
+}
+#login .otp-expiry{
+ display:block!important;margin:2px 0 15px;padding:10px 12px;
+ border:1px solid rgba(202,177,135,.35);border-radius:5px;
+ color:#dce3de!important;background:rgba(255,255,255,.07);
+ font-size:11px!important;text-align:center
+}
+#login .otp-expiry strong{color:#e5cda4}
+#login #otp{font-size:19px;letter-spacing:8px;text-align:center;font-weight:800}
+#login #otpPanel .login-primary{margin-top:19px}
+#login #otpPanel .login-secondary{margin-top:8px}
+#login #recovery{margin-top:12px}
+#login .management-login-footer{
+ position:absolute;bottom:25px;left:clamp(18px,3.8vw,54px);right:clamp(18px,3.8vw,54px);
+ display:flex;align-items:center;justify-content:space-between;
+ color:#d4ddd8;font-size:8px;font-weight:800;letter-spacing:1.3px
+}
+#login .management-login-footer b{color:#c7ad82}
+#login .management-footer-status{display:flex;align-items:center;gap:8px;color:#c4cfca}
+#login .management-footer-status i{width:6px;height:6px;border-radius:50%;background:#91b5a4;box-shadow:0 0 0 3px rgba(145,181,164,.13)}
+#login [hidden]{display:none!important}
 @media(max-width:700px){
- #login.login-wrap{padding:108px 15px 78px;background-position:50% center!important}
- #login .login-brand-plaque{top:14px;left:13px;min-width:185px;height:54px;padding:7px 10px 7px 8px}
- #login .plaque-mark{width:38px;height:38px;font-size:21px}
- #login .plaque-name strong{font-size:12px}#login .plaque-name span{font-size:7px}
- #login .login-corner-label{top:33px;right:12px;font-size:7px;letter-spacing:.8px!important}
- #login .login-card{width:min(460px,100%);min-height:0;padding:91px 27px 32px}
- #login .login-glass-emblem{width:88px;height:88px;top:-45px;padding:6px}
- #login .login-glass-emblem span{font-size:40px}
- #login .login-brand-mini{margin-top:-22px}
- #login .auth-heading h2{font-size:22px!important}
- #login .login-bottom-left{bottom:13px;left:14px;font-size:7px;width:130px;padding-top:8px}
- #login .login-bottom-note{bottom:16px;right:12px;font-size:6px;letter-spacing:.2px}
+ #login.login-wrap{min-height:100svh;padding:112px 16px 74px;background-position:54% center!important}
+ #login .management-brand-plaque{top:14px;left:13px;min-width:178px;height:52px;padding:6px 9px;gap:8px}
+ #login .management-brand-mark{width:36px;height:36px;font-size:23px}
+ #login .management-brand-name strong{font-size:11px}
+ #login .management-brand-name small{font-size:6px;letter-spacing:2px}
+ #login .management-corner-label{top:33px;right:12px;font-size:7px;letter-spacing:.65px}
+ #login .login-card{width:min(450px,100%);padding:72px 25px 26px;border-radius:10px}
+ #login .login-brand .logo{width:48px;height:48px;font-size:28px}
+ #login .login-card h1{font-size:21px}
+ #login .login-card input{height:49px}
+ #login .login-primary{min-height:49px;margin-top:17px}
+ #login .login-foot{margin-top:16px;padding-top:11px;font-size:7px}
+ #login .management-login-footer{bottom:13px;left:14px;right:14px;font-size:6px;letter-spacing:.65px}
 }
-@media(max-width:380px){#login .login-card{padding-left:20px;padding-right:20px}#login .login-bottom-note{display:none}}
+@media(max-width:370px){
+ #login.login-wrap{padding-left:12px;padding-right:12px}
+ #login .management-brand-plaque{min-width:160px}
+ #login .management-corner-label{font-size:6px;letter-spacing:.3px}
+ #login .login-card{padding-left:19px;padding-right:19px}
+ #login .management-login-footer{font-size:5.5px}
+}
+@media(prefers-reduced-motion:reduce){#login .login-primary{transition:none}}
 </style>
 
 </head>
 <body>
 <section id="login" class="login-wrap">
- <div class="login-brand-plaque"><div class="plaque-mark">E</div><div class="plaque-name"><strong>EZELEX</strong><span>ENTERPRISE</span></div></div>
- <div class="login-corner-label">MANAGEMENT CENTRE</div>
- <div class="login-card">
-  <div class="login-orbit orbit-a" aria-hidden="true"></div><div class="login-orbit orbit-b" aria-hidden="true"></div>
-  <div class="login-glass-emblem" aria-hidden="true"><span>E</span></div>
-  <div class="login-auth">
-   <div class="login-brand-mini"><strong>EZELEX</strong><span>ENTERPRISE</span></div><div class="login-title-rule"></div>
-   <div class="auth-heading"><h2 id="authHeading">MANAGEMENT LOGIN</h2><p id="authSubheading">EXECUTIVE ACCESS</p></div>
-   <div class="auth-steps" aria-label="Sign-in steps"><div class="auth-step active" data-step="password"><i>01</i><span>PASSWORD</span></div><div class="auth-step" data-step="otp"><i>02</i><span>VERIFICATION</span></div></div>
-   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-   <form id="passwordForm" class="auth-form">
-    <label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="Enter administrator email" required>
-    <label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-    <div class="auth-utility-row"><label class="remember-control" for="rememberManagement"><input id="rememberManagement" type="checkbox"><span>Remember me</span></label><a href="#" id="forgot">Forgot password?</a></div>
-    <button id="passwordButton" class="login-primary" type="submit">SIGN IN <span aria-hidden="true">→</span></button>
-   </form>
-   <section id="otpPanel" class="otp-auth-panel" hidden>
-    <div class="otp-heading-row"><span class="otp-symbol" aria-hidden="true">✧</span><div><h3>VERIFY ACCESS</h3><p>ENTER YOUR SECURITY CODE</p></div></div>
-    <p class="otp-expiry">CODE EXPIRES IN <strong id="otpCountdown">03:00</strong></p>
-    <label for="otp">SIX-DIGIT VERIFICATION CODE</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="• • • • • •">
-    <button id="verifyButton" class="login-primary" type="button">VERIFY &amp; CONTINUE <span aria-hidden="true">→</span></button>
-    <button id="resendButton" class="login-secondary" type="button" disabled>RESEND CODE</button>
-    <button id="cancelButton" class="login-text-button" type="button">CANCEL AND SIGN OUT</button>
-    <button id="sendButton" type="button" hidden>Send code</button>
-   </section>
-   <section id="recovery" class="recovery-auth" hidden><label for="recoveryEmail">ADMINISTRATOR EMAIL</label><input id="recoveryEmail" type="email" placeholder="Enter administrator email"><button id="recoveryButton" class="login-primary" type="button">SEND RESET EMAIL</button><button id="recoveryBack" class="login-secondary" type="button">BACK TO SIGN IN</button></section>
+ <div class="management-login-masthead" aria-hidden="true">
+  <div class="management-brand-plaque">
+   <span class="management-brand-mark">E</span>
+   <span class="management-brand-name"><strong>EZELEX</strong><small>ENTERPRISE</small></span>
   </div>
+  <span class="management-corner-label">MANAGEMENT CENTRE</span>
  </div>
- <div class="management-capabilities" aria-hidden="true">
- <div><b>01</b><span>BUSINESS<br>OVERVIEW</span></div><i></i>
- <div><b>02</b><span>CONTRACT<br>CONTROL</span></div><i></i>
- <div><b>03</b><span>OPERATIONS<br>MANAGEMENT</span></div><i></i>
- <div><b>04</b><span>SECURE<br>ACCESS</span></div>
-</div>
-<div class="login-bottom-left"><span></span>EZELEX <b>/</b> MANAGEMENT</div>
-<div class="login-bottom-note"><i></i> PRIVATE EXECUTIVE ACCESS</div>
+ <div class="login-card">
+  <div class="login-brand"><div class="logo">EZ</div><div><strong>EZELEX ENTERPRISE</strong><small>PRIVATE MANAGEMENT ACCESS</small></div></div>
+  <div class="eyebrow">SECURE ADMINISTRATOR ACCESS</div>
+  <h1>Management Centre</h1>
+  <p id="intro">Sign in with your EZELEX administrator account.</p>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <form id="passwordForm">
+   <label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required>
+   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+   <button id="passwordButton" class="login-primary" type="submit">Sign in securely</button>
+  </form>
+  <section id="otpPanel" hidden>
+   <p class="otp-expiry">Code expires in <strong id="otpCountdown">03:00</strong></p>
+   <label for="otp">Six-digit verification code</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+   <button id="verifyButton" class="login-primary" type="button">Verify &amp; Open Management</button>
+   <button id="resendButton" class="login-secondary" type="button" disabled>Resend verification code</button>
+   <button id="cancelButton" class="login-secondary" type="button">Cancel and sign out</button>
+   <button id="sendButton" type="button" hidden>Send code</button>
+  </section>
+  <p class="small"><a href="#" id="forgot">Forgot password?</a></p>
+  <section id="recovery" hidden><label for="recoveryEmail">Administrator email</label><input id="recoveryEmail" type="email"><button id="recoveryButton" class="login-primary" type="button">Send password reset email</button><button id="recoveryBack" class="login-secondary" type="button">Back to login</button></section>
+  <div class="login-foot">PRIVATE ADMINISTRATOR ACCESS</div>
+ </div>
+ <div class="management-login-footer" aria-hidden="true">
+  <span>EZELEX <b>/</b> MANAGEMENT</span>
+  <span class="management-footer-status"><i></i> SECURE ACCESS</span>
+ </div>
 </section>
-<script>
-(()=>{const login=document.getElementById('login'),otp=document.getElementById('otpPanel'),form=document.getElementById('passwordForm'),heading=document.getElementById('authHeading'),sub=document.getElementById('authSubheading'),steps=[...document.querySelectorAll('.auth-step')];
- const sync=()=>{const verifying=!!otp&&!otp.hidden;login.classList.toggle('is-otp',verifying);steps.forEach(x=>{const active=x.dataset.step===(verifying?'otp':'password');x.classList.toggle('active',active);x.classList.toggle('complete',verifying&&x.dataset.step==='password');});if(heading){heading.textContent=verifying?'Email verification':'Administrator sign in';}if(sub){sub.textContent=verifying?'A one-time code is required to continue.':'Access your EZELEX workspace.';}};
- if(otp){new MutationObserver(sync).observe(otp,{attributes:true,attributeFilter:['hidden']});}if(form){new MutationObserver(sync).observe(form,{attributes:true,attributeFilter:['hidden']});}sync();
-})();
-</script>
 
 <section id="dashboard" hidden>
  <header class="topbar">
