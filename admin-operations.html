@@ -1096,7 +1096,7 @@ window.manageDriver=async(uid,wid,action)=>{
  let confirmText="";
  if(action==="deactivate") confirmText=`Keep all records and remove driver access for ${wid} (${w.full_name||w.email})? Their tricycle contracts, payment history, balances and other existing records will be kept. The driver will not be able to access the portal.`;
  else if(action==="reactivate") confirmText=`Restore driver access for ${wid} (${w.full_name||w.email})? Existing records will remain unchanged.`;
- else if(action==="permanent_delete") confirmText=`PERMANENTLY DELETE driver ${wid} (${w.full_name||w.email})? This will remove the driver's login/profile, tricycle contracts, weekly reports and linked payment ledger records. This cannot be undone. Choose “Keep Records & Remove Driver” instead if you need to preserve any of those records.`;
+ else if(action==="permanent_delete") confirmText=`PERMANENTLY DELETE driver ${wid} (${w.full_name||w.email})? This removes the driver's login/profile, tricycle contracts, weekly reports, linked payment ledger and contract-related admin records. This cannot be undone.`;
  else return;
  if(!confirm(confirmText))return;
  if(action==="permanent_delete"&&!confirm(`FINAL CONFIRMATION: permanently delete ${wid} and its linked tricycle contract/payment/report records? This cannot be reversed.`))return;
@@ -1105,31 +1105,15 @@ window.manageDriver=async(uid,wid,action)=>{
  try{
   const response=await fetch(SUPABASE_URL+"/functions/v1/manage-driver-account",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.access_token,"apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({user_id:uid,action})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.success){
-   const primaryError=result.error||`manage-driver-account returned HTTP ${response.status||"unknown"} without a success confirmation.`;
-   if(action!=="permanent_delete"){
-    msg("workerMsg",primaryError+" No fallback was attempted because this action must preserve the driver's records.","error");return;
-   }
-   // Safe compatibility fallback: the legacy Admin Portal uses delete-worker.
-   // Only try it after checking that the driver's profile still exists.
-   const check=await db.from("worker_profiles").select("user_id").eq("user_id",uid).maybeSingle();
-   if(check.error){msg("workerMsg",primaryError+" The profile could not be checked, so no second deletion request was sent. "+check.error.message,"error");return;}
-   if(!check.data){
-    msg("workerMsg","The driver profile is already absent after the first deletion request. Refreshing the records now.","ok");
-    await loadWorkers();await triLoadAll();return;
-   }
-   msg("workerMsg","The new driver action did not confirm success. Trying the existing Admin Portal deletion function…");
-   try{
-    const legacy=await fetch(SUPABASE_URL+"/functions/v1/delete-worker",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.access_token},body:JSON.stringify({user_id:uid})});
-    const legacyResult=await legacy.json().catch(()=>({}));
-    const verify=await db.from("worker_profiles").select("user_id").eq("user_id",uid).maybeSingle();
-    if(!verify.error&&!verify.data){
-     msg("workerMsg","Driver deletion completed using the existing Admin Portal deletion function. The driver profile is no longer present.","ok");
-     await loadWorkers();await triLoadAll();return;
-    }
-    const legacyError=legacyResult.error||legacyResult.message||`Legacy function HTTP ${legacy.status||"unknown"}`;
-    msg("workerMsg",primaryError+" The existing deletion function was also unable to confirm removal: "+(verify.error?verify.error.message:legacyError)+". No success is being reported; check the Edge Function logs before retrying.","error");return;
-   }catch(fallbackError){msg("workerMsg",primaryError+" The legacy deletion fallback could not be completed: "+(fallbackError.message||String(fallbackError)),"error");return;}
+  if(!response.ok||!result.success){msg("workerMsg",result.error||`Driver account service returned HTTP ${response.status||"unknown"}. No legacy deletion fallback was attempted.`,"error");return;}
+  // Independently verify the database state before displaying success.
+  if(action==="permanent_delete"){
+   const verify=await db.from("worker_profiles").select("user_id").eq("user_id",uid).maybeSingle();
+   if(verify.error||verify.data){msg("workerMsg","The deletion endpoint returned success, but the driver profile could not be independently verified as deleted. Do not retry yet; inspect the Edge Function logs and database state. "+(verify.error?verify.error.message:"The profile still exists."),"error");return;}
+  }else{
+   const verify=await db.from("worker_profiles").select("user_id,active").eq("user_id",uid).maybeSingle();
+   const expected=action==="reactivate";
+   if(verify.error||!verify.data||Boolean(verify.data.active)!==expected){msg("workerMsg","The driver access change was not independently verified. "+(verify.error?verify.error.message:"The saved profile status does not match the requested action."),"error");return;}
   }
   msg("workerMsg",result.message||(action==="deactivate"?"Driver access removed. Existing records were kept.":action==="reactivate"?"Driver access restored.":"Driver and linked records permanently deleted."),"ok");
   await loadWorkers();await triLoadAll();
