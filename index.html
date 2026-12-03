@@ -244,33 +244,123 @@ body.ezx-dark .ez-capital-form input{background:#1d3048;color:var(--ink);border-
 #otpPanel .otp-expiry{display:block!important}
 </style>
 
+
+<style id="ezelex-management-glass-login">
+:root{--mc-glass-ink:#f7fbff;--mc-glass-muted:#b9c9dc;--mc-glass-line:rgba(255,255,255,.2)}
+#login.login-wrap{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:clamp(14px,3vw,42px);background:radial-gradient(ellipse at 14% 12%,rgba(44,154,173,.34),transparent 32%),radial-gradient(ellipse at 88% 82%,rgba(48,101,174,.34),transparent 35%),linear-gradient(135deg,#07182d 0%,#102b49 48%,#0b4554 100%)}
+#login.login-wrap:before,#login.login-wrap:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(1px);pointer-events:none}
+#login.login-wrap:before{width:min(48vw,620px);aspect-ratio:1;left:-15%;top:-28%;border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 38px rgba(255,255,255,.018),0 0 0 86px rgba(255,255,255,.014)}
+#login.login-wrap:after{width:min(40vw,520px);aspect-ratio:1;right:-13%;bottom:-34%;border:1px solid rgba(132,224,228,.18);box-shadow:0 0 0 34px rgba(132,224,228,.025),0 0 0 78px rgba(132,224,228,.018)}
+#login .login-card{width:min(1020px,100%);min-height:min(650px,calc(100svh - 48px));display:grid;grid-template-columns:minmax(0, .92fr) minmax(390px,1.08fr);padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.28);border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07));backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%);box-shadow:0 35px 100px rgba(0,8,22,.48),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.08)}
+#login .login-showcase{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;padding:clamp(28px,4vw,54px);color:#fff;background:linear-gradient(155deg,rgba(7,26,48,.84),rgba(13,75,91,.56) 70%,rgba(26,92,112,.38));border-right:1px solid rgba(255,255,255,.18)}
+#login .login-showcase:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.1),transparent 42%),radial-gradient(circle at 80% 78%,rgba(74,210,201,.22),transparent 35%)}
+#login .login-brand{display:flex;align-items:center;gap:13px;margin:0}
+#login .login-brand .logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff7dc,#d8b65e 70%,#a77b2e);color:#102b45;font-size:18px;box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px 0 #fff}
+#login .login-brand strong{font-size:13px;letter-spacing:1.5px;color:#fff}
+#login .login-brand small{font-size:9px;letter-spacing:2.4px;color:#bcd4e4;margin-top:5px}
+#login .showcase-copy{position:relative;z-index:2;margin:48px 0 0}
+#login .showcase-copy .eyebrow{font-size:10px;letter-spacing:3px;color:#9de4df}
+#login .showcase-copy h1{font-size:clamp(38px,5vw,58px);line-height:1.02;letter-spacing:-2.4px;font-weight:760;margin:18px 0 23px;color:#fff}
+#login .showcase-rule{width:62px;height:3px;border-radius:3px;background:linear-gradient(90deg,#e5c77c,#68d3ca);box-shadow:0 0 18px rgba(104,211,202,.5)}
+#login .showcase-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+#login .showcase-tags span{padding:8px 10px;border:1px solid rgba(255,255,255,.19);border-radius:30px;background:rgba(255,255,255,.07);color:#e2f1f8;font-size:9px;letter-spacing:1.2px;font-weight:800;backdrop-filter:blur(10px)}
+#login .glass-emblem{position:absolute;right:-34px;bottom:88px;width:245px;height:245px;display:grid;place-items:center;opacity:.78;pointer-events:none}
+#login .emblem-ring{position:absolute;border:1px solid rgba(193,248,245,.27);border-radius:50%;transform:rotate(-25deg) scaleY(.72);box-shadow:inset 0 0 28px rgba(111,221,218,.04),0 0 30px rgba(90,205,205,.06)}
+#login .ring-one{inset:12px}.ring-two{inset:38px;transform:rotate(38deg) scaleY(.82);border-color:rgba(240,215,153,.25)}
+#login .emblem-core{width:82px;height:82px;border-radius:25px;display:grid;place-items:center;color:#f5e4b8;font-size:24px;font-weight:900;letter-spacing:2px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.4);box-shadow:0 15px 45px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(14px)}
+#login .emblem-glint{position:absolute;width:7px;height:7px;top:38px;right:67px;border-radius:50%;background:#c6fffa;box-shadow:0 0 18px 7px rgba(150,255,246,.48)}
+#login .showcase-foot{display:flex;align-items:center;gap:9px;color:#b7d0df;font-size:9px;letter-spacing:1.5px;font-weight:800;position:relative;z-index:2}
+#login .secure-indicator{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#59e1b1;box-shadow:0 0 0 4px rgba(89,225,177,.13),0 0 14px rgba(89,225,177,.7)}
+#login .login-auth{position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4.2vw,58px);background:linear-gradient(145deg,rgba(248,252,255,.94),rgba(231,243,248,.88));color:#152c45;min-width:0}
+#login .auth-topline{display:flex;align-items:center;gap:9px;color:#59718a;font-size:9px;font-weight:900;letter-spacing:1.8px;margin-bottom:34px}
+#login .auth-lock{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:#e3f0f3;color:#147b80;font-size:10px}
+#login .auth-encrypted{margin-left:auto;padding:6px 8px;border:1px solid #d5e5e8;border-radius:30px;color:#187b72;background:rgba(255,255,255,.65);font-size:8px;letter-spacing:1px}
+#login .auth-heading h2{font-size:clamp(23px,3vw,30px);font-weight:780;letter-spacing:-.9px;color:#102b48;margin:0 0 6px}
+#login .auth-heading p{font-size:12px;color:#708398;margin:0 0 23px}
+#login .auth-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 23px}
+#login .auth-step{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:10px;border:1px solid #dce6ed;background:rgba(255,255,255,.56);color:#9aa9b7;transition:.2s ease}
+#login .auth-step i{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#eaf0f4;font-style:normal;font-size:9px;font-weight:900}
+#login .auth-step span{font-size:8px;letter-spacing:1px;font-weight:900}
+#login .auth-step.active{color:#155d75;border-color:#9ccfd0;background:linear-gradient(120deg,#e7f5f4,#f5fbfb);box-shadow:0 4px 13px rgba(22,116,126,.08)}
+#login .auth-step.active i{background:linear-gradient(135deg,#17627e,#13877f);color:#fff}
+#login .auth-step.complete{color:#16815e;border-color:#b8e3d2;background:#f0faf5}
+#login .auth-step.complete i{background:#d9f4e8;color:#147a58}
+#login .auth-form label,#login #otpPanel label,#login #recovery label{display:block;color:#40576d;font-size:10px;letter-spacing:.55px;font-weight:850;margin:15px 0 7px}
+#login .auth-form input,#login #otpPanel input,#login #recovery input{width:100%;height:50px;margin:0;padding:0 15px;border:1px solid #d3dfe8;border-radius:11px;background:rgba(255,255,255,.83);color:#132e49;font-size:14px;box-shadow:inset 0 1px 2px rgba(22,51,75,.035);transition:border-color .18s,box-shadow .18s}
+#login .auth-form input:focus,#login #otpPanel input:focus,#login #recovery input:focus{outline:none;border-color:#268e9a;box-shadow:0 0 0 4px rgba(38,142,154,.12),0 5px 16px rgba(17,87,104,.07)}
+#login #password{letter-spacing:.12em}
+#login .login-primary{height:51px;border-radius:11px;margin-top:22px;padding:0 17px;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(105deg,#123e68,#126f7c 72%,#15918b);color:#fff;font-size:12px;font-weight:850;letter-spacing:.35px;box-shadow:0 10px 22px rgba(19,83,113,.2),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .18s,box-shadow .18s,filter .18s}
+#login .login-primary:hover{transform:translateY(-1px);box-shadow:0 14px 27px rgba(19,83,113,.26)}
+#login .login-primary:disabled{opacity:.6;cursor:wait;transform:none}
+#login .login-secondary{height:44px;border:1px solid #d7e3eb;background:rgba(255,255,255,.65);color:#34546d;border-radius:10px;font-size:11px;margin-top:10px}
+#login .login-text-button{display:block;width:100%;margin-top:8px;padding:9px;background:transparent;color:#708398;font-size:10px;font-weight:750}
+#login .notice{padding:11px 12px;border-radius:10px;background:#e8f3fa;color:#315b78;border:1px solid #d6e7f2;font-size:11px;margin:0 0 13px}
+#login .notice.error{background:#fff0ef;border-color:#f3cfcc;color:#a12e32}
+#login .small{margin:17px 0 0;text-align:center;font-size:10px!important;color:#8394a5}
+#login .small a{color:#176f82;text-decoration:none;font-weight:850}
+#login .small a:hover{text-decoration:underline}
+#login .login-foot{display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid rgba(42,82,110,.1);padding-top:17px;margin-top:25px;color:#8799a9;font-size:8px;letter-spacing:1.25px;font-weight:850}
+#login .otp-auth-panel{padding:1px 0 0}
+#login .otp-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#e3f5f2,#dcebf8);color:#167c7c;font-size:23px;margin-bottom:13px}
+#login .otp-auth-panel h3{font-size:18px;color:#173550;margin:0 0 5px}
+#login .otp-helper{font-size:11px;color:#788b9d;margin:0 0 15px}
+#login .otp-expiry{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #f0dfb8;border-radius:8px;background:#fff8e9;color:#94702b;font-size:9px!important;font-weight:850;letter-spacing:.65px;margin:0 0 6px!important}
+#login .otp-expiry strong{font-size:11px;color:#8c5d13;letter-spacing:1px}
+#login #otp{height:62px!important;text-align:center;font-size:25px!important;letter-spacing:.58em;padding-left:calc(.58em + 15px)!important;font-weight:850;color:#143b58}
+#login #resendButton{width:100%}
+#login #cancelButton{min-height:34px}
+#login .recovery-auth{margin-top:12px;padding-top:13px;border-top:1px solid #dce6ed}
+#login .recovery-auth .login-primary{width:100%}
+#login .recovery-auth .login-secondary{width:100%}
+#login .login-auth:after{content:"";position:absolute;right:20px;top:18px;width:95px;height:95px;border-radius:50%;border:1px solid rgba(36,125,145,.08);box-shadow:0 0 0 12px rgba(36,125,145,.025),0 0 0 25px rgba(36,125,145,.018);pointer-events:none}
+@media(max-width:760px){#login.login-wrap{padding:12px;min-height:100svh}#login .login-card{grid-template-columns:1fr;max-width:500px;min-height:0;border-radius:22px}#login .login-showcase{min-height:190px;padding:22px 24px 20px;border-right:0;border-bottom:1px solid rgba(255,255,255,.18)}#login .login-brand .logo{width:40px;height:40px}#login .showcase-copy{margin:23px 0 0}#login .showcase-copy h1{font-size:32px;margin:8px 0 12px;letter-spacing:-1.2px}#login .showcase-copy h1 br{display:none}#login .showcase-tags{margin-top:12px;gap:6px}#login .showcase-tags span{padding:6px 8px;font-size:8px}#login .glass-emblem{width:150px;height:150px;right:-18px;bottom:-24px;opacity:.55}#login .emblem-core{width:56px;height:56px;border-radius:18px;font-size:17px}#login .showcase-foot{position:absolute;right:20px;top:30px;font-size:7px}#login .login-auth{padding:25px 24px 22px}#login .auth-topline{margin-bottom:22px}#login .auth-heading h2{font-size:23px}#login .login-foot{margin-top:20px}}
+@media(max-width:390px){#login.login-wrap{padding:8px}#login .login-card{border-radius:18px}#login .login-showcase{padding:18px 18px 17px;min-height:174px}#login .showcase-copy h1{font-size:28px}#login .login-auth{padding:20px 18px}#login .auth-step{padding:8px 7px;gap:6px}#login .auth-step span{font-size:7px}}
+@media(prefers-reduced-motion:reduce){#login *{transition:none!important;animation:none!important}}
+</style>
+
 </head>
 <body>
 <section id="login" class="login-wrap">
  <div class="login-card">
-  <div class="login-brand"><div class="logo">EZ</div><div><strong>EZELEX ENTERPRISE</strong><small>PRIVATE MANAGEMENT ACCESS</small></div></div>
-  <div class="eyebrow">SECURE ADMINISTRATOR ACCESS</div>
-  <h1>Management Centre</h1>
-  <p id="intro">Sign in with your EZELEX administrator account.</p>
-  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-  <form id="passwordForm">
-   <label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required>
-   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-   <button id="passwordButton" class="login-primary" type="submit">Sign in securely</button>
-  </form>
-  <section id="otpPanel" hidden>
-   <p class="otp-expiry">Code expires in <strong id="otpCountdown">03:00</strong></p>
-   <label for="otp">Six-digit verification code</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-   <button id="verifyButton" class="login-primary" type="button">Verify &amp; Open Management</button>
-   <button id="resendButton" class="login-secondary" type="button" disabled>Resend verification code</button>
-   <button id="cancelButton" class="login-secondary" type="button">Cancel and sign out</button>
-   <button id="sendButton" type="button" hidden>Send code</button>
-  </section>
-  <p class="small"><a href="#" id="forgot">Forgot password?</a></p>
-  <section id="recovery" hidden><label for="recoveryEmail">Administrator email</label><input id="recoveryEmail" type="email"><button id="recoveryButton" class="login-primary" type="button">Send password reset email</button><button id="recoveryBack" class="login-secondary" type="button">Back to login</button></section>
-  <div class="login-foot">Protected administrator environment · Ezelex Enterprise</div>
+  <aside class="login-showcase" aria-label="EZELEX Management Centre">
+   <div class="login-brand"><div class="logo">EZ</div><div><strong>EZELEX ENTERPRISE</strong><small>MANAGEMENT CENTRE</small></div></div>
+   <div class="showcase-copy"><span class="eyebrow">EXECUTIVE ACCESS</span><h1>Management<br>Centre</h1><div class="showcase-rule"></div><div class="showcase-tags"><span>FINANCE</span><span>OPERATIONS</span><span>FLEET</span></div></div>
+   <div class="glass-emblem" aria-hidden="true"><div class="emblem-ring ring-one"></div><div class="emblem-ring ring-two"></div><div class="emblem-core">EZ</div><span class="emblem-glint"></span></div>
+   <div class="showcase-foot"><span class="secure-indicator"></span> PRIVATE ADMINISTRATOR ACCESS</div>
+  </aside>
+  <div class="login-auth">
+   <div class="auth-topline"><span class="auth-lock">◆</span><span>SECURE SIGN IN</span><span class="auth-encrypted">ENCRYPTED</span></div>
+   <div class="auth-heading"><h2 id="authHeading">Administrator sign in</h2><p id="authSubheading">Access your EZELEX workspace.</p></div>
+   <div class="auth-steps" aria-label="Sign-in steps"><div class="auth-step active" data-step="password"><i>01</i><span>PASSWORD</span></div><div class="auth-step" data-step="otp"><i>02</i><span>EMAIL CODE</span></div></div>
+   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+   <form id="passwordForm" class="auth-form">
+    <label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" placeholder="admin@ezelexenterprise.com" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+    <button id="passwordButton" class="login-primary" type="submit">Continue securely <span aria-hidden="true">→</span></button>
+   </form>
+   <section id="otpPanel" class="otp-auth-panel" hidden>
+    <div class="otp-mark" aria-hidden="true">✳</div>
+    <h3>Verify your identity</h3>
+    <p class="otp-helper">Enter the six-digit code sent to your administrator email.</p>
+    <p class="otp-expiry">CODE EXPIRES IN <strong id="otpCountdown">03:00</strong></p>
+    <label for="otp">VERIFICATION CODE</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+    <button id="verifyButton" class="login-primary" type="button">Verify &amp; open workspace <span aria-hidden="true">→</span></button>
+    <button id="resendButton" class="login-secondary" type="button" disabled>Resend code</button>
+    <button id="cancelButton" class="login-text-button" type="button">Cancel and sign out</button>
+    <button id="sendButton" type="button" hidden>Send code</button>
+   </section>
+   <p class="small"><a href="#" id="forgot">Forgot password?</a></p>
+   <section id="recovery" class="recovery-auth" hidden><label for="recoveryEmail">Administrator email</label><input id="recoveryEmail" type="email" placeholder="Administrator email"><button id="recoveryButton" class="login-primary" type="button">Send reset email</button><button id="recoveryBack" class="login-secondary" type="button">Back to sign in</button></section>
+   <div class="login-foot"><span class="secure-indicator"></span> EZELEX ENTERPRISE · PROTECTED ACCESS</div>
+  </div>
  </div>
 </section>
+<script>
+(()=>{const login=document.getElementById('login'),otp=document.getElementById('otpPanel'),form=document.getElementById('passwordForm'),heading=document.getElementById('authHeading'),sub=document.getElementById('authSubheading'),steps=[...document.querySelectorAll('.auth-step')];
+ const sync=()=>{const verifying=!!otp&&!otp.hidden;login.classList.toggle('is-otp',verifying);steps.forEach(x=>{const active=x.dataset.step===(verifying?'otp':'password');x.classList.toggle('active',active);x.classList.toggle('complete',verifying&&x.dataset.step==='password');});if(heading){heading.textContent=verifying?'Email verification':'Administrator sign in';}if(sub){sub.textContent=verifying?'A one-time code is required to continue.':'Access your EZELEX workspace.';}};
+ if(otp){new MutationObserver(sync).observe(otp,{attributes:true,attributeFilter:['hidden']});}if(form){new MutationObserver(sync).observe(form,{attributes:true,attributeFilter:['hidden']});}sync();
+})();
+</script>
 
 <section id="dashboard" hidden>
  <header class="topbar">
