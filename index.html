@@ -1140,7 +1140,7 @@ body.ezx-dark .ez-capital-form input{background:#1d3048;color:var(--ink);border-
 const db=window.ezelexManagementDb;if(!db)return;
 const $=id=>document.getElementById(id),money=n=>"GH₵"+Number(n||0).toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2}),num=n=>Number(n||0).toLocaleString("en-GH",{maximumFractionDigits:2}),date=v=>v?String(v).slice(0,10):"—";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const D={profiles:[],sales:[],batches:[],weeks:[],credits:[],history:[],contracts:[],reports:[],payments:[],privateCosts:[],communications:[],capital:null};
+const D={profiles:[],sales:[],batches:[],weeks:[],credits:[],history:[],contracts:[],reports:[],payments:[],privateCosts:[],communications:[],expenses:[],capital:null};
 const pending=w=>!w.active&&!w.activated_at;
 function unpaidCreditForBatch(batchId){return D.credits.filter(c=>String(c.stock_batch_id||"")===String(batchId||"")&&Number(c.amount_paid||0)<Number(c.amount_due||0)).reduce((n,c)=>n+window.EZELEXAccounting.unpaidCrates(c),0)}
 function managementWorkerInfo(id){const k=String(id??"");return (D.profiles||[]).find(w=>String(w.user_id??"")===k)||(D.profiles||[]).find(w=>String(w.id??"")===k)||(D.profiles||[]).find(w=>String(w.worker_id??"")===k)||{}}
@@ -1149,7 +1149,7 @@ function managementCurrentStockRows(){const latest=new Map();(D.weeks||[]).forEa
 function calc(r){const x=window.EZELEXAccounting.stockBatch(r,D.credits);return{total:x.total,sold:x.sold,damage:x.damage,loss:x.loss,unit:x.unit,remaining:x.projectedRemaining,physicalRemaining:x.physicalRemaining,creditUnits:x.creditUnits,revenue:x.revenue,damageValue:x.damageValue,lossValue:x.lossValue,profit:x.profit,remainingValue:x.remainingValue}}
 function balance(c){return Math.max(0,Number(c.total_contract_amount||0)-Number(c.opening_paid_amount||0)-D.payments.filter(p=>String(p.contract_id)===String(c.id)).reduce((n,p)=>n+Number(p.amount||0),0))}
 async function tableRead(name){const out=[];let from=0;for(;;){const {data,error}=await db.from(name).select("*").range(from,from+999);if(error)throw new Error(name+": "+error.message);const page=data||[];out.push(...page);if(page.length<1000)break;from+=1000;}return out}
-async function loadAllFresh(){const defs=[["profiles","worker_profiles"],["sales","sales"],["batches","worker_stock_batches"],["weeks","worker_stock_weeks"],["credits","worker_stock_credit_sales"],["creditPayments","worker_stock_credit_payments"],["history","worker_stock_edit_history"],["contracts","tricycle_contracts"],["reports","tricycle_weekly_reports"],["payments","tricycle_contract_payments"],["privateCosts","tricycle_contract_private_financials"],["communications","worker_messages"]];let errors=[];const [rs,cap]=await Promise.all([Promise.allSettled(defs.map(d=>tableRead(d[1]))),db.from("ezelex_business_capital").select("id,original_capital,current_cash").eq("id",1).maybeSingle()]);rs.forEach((r,i)=>{if(r.status==="fulfilled")D[defs[i][0]]=r.value;else{D[defs[i][0]]=[];errors.push(r.reason.message)}});
+async function loadAllFresh(){const defs=[["profiles","worker_profiles"],["sales","sales"],["batches","worker_stock_batches"],["weeks","worker_stock_weeks"],["credits","worker_stock_credit_sales"],["creditPayments","worker_stock_credit_payments"],["history","worker_stock_edit_history"],["contracts","tricycle_contracts"],["reports","tricycle_weekly_reports"],["payments","tricycle_contract_payments"],["privateCosts","tricycle_contract_private_financials"],["communications","worker_messages"],["expenses","worker_stock_expenses"]];let errors=[];const [rs,cap]=await Promise.all([Promise.allSettled(defs.map(d=>tableRead(d[1]))),db.from("ezelex_business_capital").select("id,original_capital,current_cash").eq("id",1).maybeSingle()]);rs.forEach((r,i)=>{if(r.status==="fulfilled")D[defs[i][0]]=r.value;else{D[defs[i][0]]=[];errors.push(r.reason.message)}});
 // Only worker-owned operational rows belonging to an existing worker profile are live.
 // Deleted accounts have no worker_profiles row; their orphaned rows must not feed dashboards.
 const workerKeys=new Set();(D.profiles||[]).filter(p=>['worker','employee','staff'].includes(String(p.role||'').trim().toLowerCase())).forEach(p=>{[p.user_id,p.id,p.worker_id].filter(Boolean).forEach(v=>workerKeys.add(String(v)))});
@@ -1171,7 +1171,7 @@ function updateOverview(){
  const currentRows=managementCurrentStockRows();
  const projectedUnits=currentRows.reduce((n,r)=>n+calc(r).remaining,0);
  const stock=currentRows.reduce((n,r)=>n+calc(r).remainingValue,0);
- const profit=D.batches.filter(r=>!r.deleted_at).reduce((n,r)=>n+calc(r).profit,0);
+ const tradingProfit=D.batches.filter(r=>!r.deleted_at).reduce((n,r)=>n+calc(r).profit,0); const operatingExpenses=(D.expenses||[]).reduce((n,r)=>n+Math.max(0,Number(r.amount||0)),0); const profit=tradingProfit-operatingExpenses;
  const workerSales=D.batches.filter(r=>!r.deleted_at).reduce((n,r)=>n+Number(r.sales_revenue||0),0);
  const contractDebt=D.contracts.reduce((n,c)=>n+balance(c),0);$("mcCapital").textContent=money(cap);$("mcCash").textContent=money(cash);$("mcOutstanding").textContent=money(credit+contractDebt);$("mcProfit").textContent=money(profit);
 const chartHost=$("mcPerformanceChart");
@@ -1281,82 +1281,166 @@ window.addEventListener("message", event => {
 async function renderBusinessFinanceCapital(){
  const host=document.getElementById("liveDataContent");
  if(!host)return;
- host.innerHTML='<div class="live-data-loading">Loading central worker cash ledger…</div>';
+ host.innerHTML='<div class="live-data-loading">Loading unified worker financial records…</div>';
  try{
-  const {data:balances,error}=await db.rpc("ezelex_admin_worker_cash_balances");
+  // The RPC is the same corrected Admin cash balance calculation used by the
+  // Worker Portal: recovered paid purchase cost - reinvestment-funded purchases
+  // - Admin collections + Admin returns.
+  const dataErrors=await loadAll(true);
+  const requiredTables=["worker_profiles","worker_stock_batches","worker_stock_weeks","worker_stock_credit_sales","worker_stock_credit_payments","worker_stock_expenses","ezelex_business_capital"];
+  const requiredErrors=(dataErrors||[]).filter(message=>requiredTables.some(table=>String(message).includes(table)));
+  if(requiredErrors.length)throw new Error("Required financial data is unavailable: "+requiredErrors.join("; "));
+  const [{data:balances,error},{data:history,error:historyError}]=await Promise.all([
+   db.rpc("ezelex_admin_worker_cash_balances"),
+   db.rpc("ezelex_admin_worker_cash_history",{p_limit:200})
+  ]);
   if(error)throw error;
-  const {data:history,error:historyError}=await db.rpc("ezelex_admin_worker_cash_history",{p_limit:100});
   if(historyError)throw historyError;
-  const {data:capital,error:capitalError}=await db.from("ezelex_business_capital").select("id,original_capital,current_cash").eq("id",1).maybeSingle();
-  if(capitalError)throw capitalError;
-  D.capital=capital||D.capital||null;
-  const workers=Array.isArray(balances)?balances:[];
+
+  const workers=(D.profiles||[]).filter(p=>["worker","employee","staff"].includes(String(p.role||"").trim().toLowerCase())&&p.user_id&&p.active!==false);
+  const balanceById=new Map((Array.isArray(balances)?balances:[]).map(x=>[String(x.worker_id),x]));
   const entries=Array.isArray(history)?history:[];
-  const sum=k=>workers.reduce((n,w)=>n+Number(w[k]||0),0);
-  const workerCash=sum("cash_available");
-  const remainingRows=managementCurrentStockRows();
-  const stockByWorker=new Map();
-  for(const row of remainingRows){
-   const key=String(row.worker_id||"");
-   const v=stockByWorker.get(key)||{units:0,value:0};
-   const c=calc(row);v.units+=c.physicalRemaining;v.value+=c.physicalRemaining*c.unit;stockByWorker.set(key,v);
-  }
-  let remainingValue=0,remainingUnits=0,creditValue=0,creditUnits=0,damageLoss=0;
-  const rows=(D.batches||[]).filter(r=>!r.deleted_at);
-  for(const row of rows){
-   const c=window.EZELEXAccounting.creditForBatch(row.id,D.credits);
-   creditUnits+=c.units;creditValue+=c.units*Math.max(0,Number(row.cost_per_unit||0));
-   const v=calc(row);damageLoss+=v.damageValue+v.lossValue;
-  }
-  for(const v of stockByWorker.values()){remainingUnits+=v.units;remainingValue+=v.value;}
-  const adminCash=Number(D.capital?.current_cash||0),capitalTotal=Number(D.capital?.original_capital||0);
-  const accounted=adminCash+workerCash+remainingValue+creditValue+damageLoss;
-  const difference=accounted-capitalTotal;
-  const selectedOptions=workers.map(w=>`<option value="${esc(w.worker_id)}">${esc(w.worker_name||w.worker_code||"Worker")} · ${money(w.cash_available)}</option>`).join("");
+  const allBatches=(D.batches||[]).filter(r=>!r.deleted_at);
+  const allCredits=D.credits||[];
+  const allExpenses=D.expenses||[];
+  const money2=x=>Math.round((Number(x||0)+Number.EPSILON)*100)/100;
+  const fundingSpend=r=>{
+   if(!r||String(r.stock_type||"").toLowerCase()==="carry_forward")return false;
+   const source=String(r.funding_source||"").trim().toLowerCase();
+   if(source==="reinvestment")return true;
+   if(source==="external")return false;
+   return String(r.stock_type||"").toLowerCase()==="reinvestment"||
+    String(r.notes||"").toLowerCase().includes("additional purchase quantity added while editing an existing stock item");
+  };
+  const workerKeys=p=>new Set([p.user_id,p.id,p.worker_id].filter(Boolean).map(String));
+  const rowsFor=(arr,keys)=>arr.filter(r=>keys.has(String(r.worker_id||"")));
+  const workerData=workers.map(p=>{
+   const keys=workerKeys(p);
+   const batches=rowsFor(allBatches,keys);
+   const credits=rowsFor(allCredits,keys);
+   const expenses=rowsFor(allExpenses,keys);
+   const currentRows=managementCurrentStockRows().filter(r=>keys.has(String(r.worker_id||"")));
+   const activeCapitalRows=batches;
+   const carriedSourceIds=new Set(activeCapitalRows.filter(r=>String(r.stock_type||"")==="carry_forward"&&r.source_batch_id).map(r=>String(r.source_batch_id)));
+   const capitalRows=activeCapitalRows.filter(r=>String(r.stock_type||"")==="carry_forward"||!carriedSourceIds.has(String(r.id)));
+
+   // Mirror loadCapitalOverview() in the Worker Portal.
+   let remainingValue=0,remainingUnits=0;
+   for(const r of capitalRows){
+    const unit=Math.max(0,Number(r.cost_per_unit||0));
+    const total=Math.max(0,Number(r.total_quantity||0));
+    const sold=Math.max(0,Number(r.sold_quantity||0));
+    const damage=Math.max(0,Number(r.damage_quantity||0));
+    const loss=Math.max(0,Number(r.loss_quantity||0));
+    const physical=Math.max(0,Number(r.remaining_quantity??(total-sold-damage-loss)));
+    remainingValue+=physical*unit;
+    remainingUnits+=physical;
+   }
+   const unpaidCostByBatch=new Map();
+   for(const c of credits){
+    const unpaidCrates=Math.max(0,Number(c.quantity||0)-Number(c.crates_paid||0));
+    if(unpaidCrates>0){
+     const b=batches.find(x=>String(x.id)===String(c.stock_batch_id||""));
+     if(b)unpaidCostByBatch.set(String(b.id),(unpaidCostByBatch.get(String(b.id))||0)+unpaidCrates*Math.max(0,Number(b.cost_per_unit||0)));
+    }
+   }
+   const creditCost=[...unpaidCostByBatch.values()].reduce((a,b)=>a+b,0);
+   const creditAmount=credits.reduce((n,c)=>n+Math.max(0,Number(c.amount_due||0)-Number(c.amount_paid||0)),0);
+   const damageLoss=activeCapitalRows.filter(r=>String(r.stock_type||"")!=="carry_forward").reduce((n,r)=>
+    n+(Math.max(0,Number(r.damage_quantity||0))+Math.max(0,Number(r.loss_quantity||0)))*Math.max(0,Number(r.cost_per_unit||0)),0);
+   const recovered=batches.reduce((n,r)=>n+Math.max(0,Number(r.sold_cost??(Number(r.sold_quantity||0)*Number(r.cost_per_unit||0)))),0);
+   const reinvested=batches.filter(fundingSpend).reduce((n,r)=>n+Math.max(0,Number(r.purchase_total??(Number(r.total_quantity||0)*Number(r.cost_per_unit||0)))),0);
+   const adminBalance=balanceById.get(String(p.user_id))||{};
+   const adminNet=Number(adminBalance.total_collected||0)-Number(adminBalance.total_returned||0);
+   const cashExpected=recovered-reinvested-adminNet;
+   // Use the exact Worker Portal formula for the displayed balance. Keep the
+   // RPC's own cash_available as a diagnostic only, so a stale Admin RPC cannot
+   // silently make Management disagree with the Worker Portal.
+   const cash=cashExpected;
+   const rpcCash=Number(adminBalance.cash_available??cashExpected);
+   const salesRevenue=batches.reduce((n,r)=>n+Number(r.sales_revenue||0),0);
+   const tradingProfit=batches.reduce((n,r)=>n+Number(r.profit_loss??(Number(r.sales_revenue||0)-Number(r.sold_cost||0)-Number(r.damage_value||0)-Number(r.loss_value||0))),0);
+   const expensesTotal=expenses.reduce((n,r)=>n+Math.max(0,Number(r.amount||0)),0);
+   const netProfit=tradingProfit-expensesTotal;
+   const soldUnits=batches.reduce((n,r)=>n+Math.max(0,Number(r.sold_quantity||0)),0);
+   const purchasedUnits=batches.filter(r=>String(r.stock_type||"").toLowerCase()!=="carry_forward").reduce((n,r)=>n+Math.max(0,Number(r.total_quantity||0)),0);
+   const damageUnits=batches.filter(r=>String(r.stock_type||"").toLowerCase()!=="carry_forward").reduce((n,r)=>n+Math.max(0,Number(r.damage_quantity||0)),0);
+   const lossUnits=batches.filter(r=>String(r.stock_type||"").toLowerCase()!=="carry_forward").reduce((n,r)=>n+Math.max(0,Number(r.loss_quantity||0)),0);
+   const creditUnits=credits.reduce((n,c)=>n+Math.max(0,Number(c.quantity||0)-Number(c.crates_paid||0)),0);
+   const currentSold=currentRows.reduce((n,r)=>n+Math.max(0,Number(r.sold_quantity||0)),0);
+   const currentRemaining=currentRows.reduce((n,r)=>n+window.EZELEXAccounting.stockBatch(r,credits).physicalRemaining,0);
+   const currentProfit=currentRows.reduce((n,r)=>n+window.EZELEXAccounting.stockBatch(r,credits).profit,0);
+   return {
+    profile:p,workerId:String(p.user_id),name:p.full_name||p.name||p.worker_id||"Worker",
+    batches,credits,expenses,remainingValue,remainingUnits,creditCost,creditAmount,
+    damageLoss,recovered,reinvested,cash,cashExpected,rpcCash,salesRevenue,tradingProfit,
+    expensesTotal,netProfit,soldUnits,purchasedUnits,damageUnits,lossUnits,creditUnits,
+    currentSold,currentRemaining,currentProfit,
+    adminCollected:Number(adminBalance.total_collected||0),adminReturned:Number(adminBalance.total_returned||0)
+   };
+  });
+
+  const sum=k=>workerData.reduce((n,w)=>n+Number(w[k]||0),0);
+  const workerCash=sum("cash"),remainingValue=sum("remainingValue"),remainingUnits=sum("remainingUnits");
+  const creditCost=sum("creditCost"),creditAmount=sum("creditAmount"),damageLoss=sum("damageLoss");
+  const salesRevenue=sum("salesRevenue"),netProfit=sum("netProfit"),recovered=sum("recovered"),reinvested=sum("reinvested");
+  const adminCash=Number(D.capital?.current_cash||0),originalCapital=Number(D.capital?.original_capital||0);
+  const accounted=adminCash+workerCash+remainingValue+creditCost+damageLoss;
+  const difference=accounted-originalCapital;
+  const selectedOptions=workerData.map(w=>`<option value="${esc(w.workerId)}">${esc(w.name)} · ${money(w.cash)}</option>`).join("");
+
   host.innerHTML=`
   <div class="live-data-content">
-   <div class="live-data-note">Worker Cash in Hand is read from the central financial ledger. Admin collections and returns are included in the same Worker Portal cash calculation. Trading profit is excluded.</div>
+   <div class="live-data-note"><strong>Unified Worker Financial Dashboard.</strong> All worker figures below are calculated from the same stock batches, credit payments, funding-source rules, expenses and Admin cash movements used by the Worker Portal. Profit and expenses are kept separate from Cash in Hand. External-funded purchases do not reduce Cash in Hand or Reinvestment Cash.</div>
    <div class="live-data-grid ez-capital-grid">
-    <div class="live-data-stat"><small>Original Business Capital</small><strong>${money(capitalTotal)}</strong></div>
+    <div class="live-data-stat"><small>Original Business Capital</small><strong>${money(originalCapital)}</strong></div>
     <div class="live-data-stat"><small>Admin Cash in Hand</small><strong>${money(adminCash)}</strong></div>
     <div class="live-data-stat"><small>Workers' Cash in Hand</small><strong>${money(workerCash)}</strong></div>
-    <div class="live-data-stat"><small>Remaining Stock Value</small><strong>${money(remainingValue)}</strong><em>${num(remainingUnits)} crates · purchase cost</em></div>
-    <div class="live-data-stat"><small>On-Credit Stock Capital</small><strong>${money(creditValue)}</strong><em>${num(creditUnits)} unpaid crates · purchase cost</em></div>
+    <div class="live-data-stat"><small>Workers' Reinvestment Cash</small><strong>${money(workerCash)}</strong><em>Same balance and calculation as Cash in Hand</em></div>
+    <div class="live-data-stat"><small>Remaining Stock Value</small><strong>${money(remainingValue)}</strong><em>${num(remainingUnits)} physical crates · purchase cost</em></div>
+    <div class="live-data-stat"><small>Outstanding Credit — Cost Basis</small><strong>${money(creditCost)}</strong><em>${money(creditAmount)} customer debt outstanding</em></div>
     <div class="live-data-stat"><small>Damage &amp; Loss</small><strong>${money(damageLoss)}</strong><em>Purchase cost written off</em></div>
+    <div class="live-data-stat"><small>Sales Revenue</small><strong>${money(salesRevenue)}</strong></div>
+    <div class="live-data-stat"><small>Net Profit / Loss</small><strong class="${netProfit<0?'ez-capital-negative':'ez-capital-positive'}">${money(netProfit)}</strong><em>Trading profit less operating expenses</em></div>
+    <div class="live-data-stat"><small>Total Capital Accounted For</small><strong>${money(accounted)}</strong><em>Admin cash + worker cash + stock + credit cost + damage/loss</em></div>
+    <div class="live-data-stat"><small>${Math.abs(difference)<.01?"Capital Difference":difference<0?"Capital Shortage":"Capital Excess"}</small><strong class="${difference<-.009?'ez-capital-negative':difference>.009?'ez-capital-positive':''}">${difference<0?'−':difference>0?'+':''}${money(Math.abs(difference))}</strong></div>
    </div>
-   <div class="live-data-panel"><h3>Capital Position</h3><div class="live-data-grid ez-capital-grid">
-    <div class="live-data-stat"><small>Total Capital Accounted For</small><strong>${money(accounted)}</strong></div>
-    <div class="live-data-stat"><small>${Math.abs(difference)<.01?"Capital Difference":difference<0?"Capital Shortage":"Capital Excess"}</small><strong class="${difference<-.009?'ez-capital-negative':difference>.009?'ez-capital-positive':''}">${difference<0?'−':difference>0?'+':''}${money(Math.abs(difference))}</strong><em>Profit is not included in Cash in Hand.</em></div>
-   </div></div>
-   <div class="live-data-panel">
-    <h3>Worker Cash Management</h3>
-    <p class="live-data-note">Record physical cash collected from a worker or cash returned to a worker. Enter any amount; no preset maximum is applied. Negative balances are displayed transparently if a collection exceeds the current balance.</p>
+
+   <div class="live-data-panel"><h3>Worker-by-Worker Financial Position</h3>
+    <div class="live-data-table-wrap"><table class="live-data-table ez-capital-table"><thead><tr>
+     <th>Worker</th><th>Purchased Units</th><th>Sold Units</th><th>Remaining Units</th><th>Credit Units</th><th>Damage Units</th><th>Loss Units</th><th>Cash in Hand</th><th>Reinvestment Cash</th><th>Remaining Stock Value</th><th>Credit — Cost</th><th>Credit Owed</th><th>Damage/Loss Value</th><th>Sales Revenue</th><th>Net Profit/Loss</th><th>Expenses</th>
+    </tr></thead><tbody>
+    ${workerData.map(w=>`<tr><td>${esc(w.name)}</td><td>${num(w.purchasedUnits)}</td><td>${num(w.soldUnits)}</td><td>${num(w.remainingUnits)}</td><td>${num(w.creditUnits)}</td><td>${num(w.damageUnits)}</td><td>${num(w.lossUnits)}</td><td>${money(w.cash)}</td><td>${money(w.cash)}</td><td>${money(w.remainingValue)}</td><td>${money(w.creditCost)}</td><td>${money(w.creditAmount)}</td><td>${money(w.damageLoss)}</td><td>${money(w.salesRevenue)}</td><td>${money(w.netProfit)}</td><td>${money(w.expensesTotal)}</td></tr>`).join("")||'<tr><td colspan="16">No active workers found.</td></tr>'}
+    </tbody><tfoot><tr><th>Business Total</th><th>${num(sum("purchasedUnits"))}</th><th>${num(sum("soldUnits"))}</th><th>${num(remainingUnits)}</th><th>${num(sum("creditUnits"))}</th><th>${num(sum("damageUnits"))}</th><th>${num(sum("lossUnits"))}</th><th>${money(workerCash)}</th><th>${money(workerCash)}</th><th>${money(remainingValue)}</th><th>${money(creditCost)}</th><th>${money(creditAmount)}</th><th>${money(damageLoss)}</th><th>${money(salesRevenue)}</th><th>${money(netProfit)}</th><th>${money(sum("expensesTotal"))}</th></tr></tfoot></table></div>
+    <p class="live-data-note">Cash check: the independently rebuilt Worker Portal formula is compared with the Admin cash RPC. A difference is flagged rather than hidden.</p>
+    <div class="live-data-table-wrap"><table class="live-data-table ez-capital-table"><thead><tr><th>Worker</th><th>Recovered cost</th><th>Reinvestment purchases</th><th>Admin collected</th><th>Admin returned</th><th>Calculated cash</th><th>RPC cash</th><th>Check</th></tr></thead><tbody>
+    ${workerData.map(w=>{const d=money2(w.cashExpected-w.rpcCash);return `<tr><td>${esc(w.name)}</td><td>${money(w.recovered)}</td><td>${money(w.reinvested)}</td><td>${money(w.adminCollected)}</td><td>${money(w.adminReturned)}</td><td>${money(w.cashExpected)}</td><td>${money(w.rpcCash)}</td><td class="${Math.abs(d)<.01?'ez-capital-positive':'ez-capital-negative'}">${Math.abs(d)<.01?'MATCH':'DIFFERENCE '+money(d)}</td></tr>`}).join("")||'<tr><td colspan="8">No active workers found.</td></tr>'}
+    </tbody></table></div>
+   </div>
+
+   <div class="live-data-panel"><h3>Worker Cash Management</h3>
+    <p class="live-data-note">Record physical cash collected from a worker or cash returned to a worker. The same Admin cash movement is reflected in both Worker Cash in Hand and Reinvestment Cash. Enter any amount; no preset maximum is applied.</p>
     <form id="mcWorkerCashForm" class="ez-capital-form">
      <label for="mcCashWorker">Worker</label><select id="mcCashWorker" required>${selectedOptions||'<option value="">No active workers found</option>'}</select>
      <label for="mcCashAction">Action</label><select id="mcCashAction"><option value="collect">Collect cash from worker</option><option value="return">Return cash to worker</option></select>
      <label for="mcCashAmount">Amount (GH₵)</label><input id="mcCashAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required>
      <label for="mcCashDate">Transaction date</label><input id="mcCashDate" type="date" value="${new Date().toISOString().slice(0,10)}" required>
      <label for="mcCashNote">Note / reference</label><input id="mcCashNote" type="text" maxlength="500" placeholder="Optional explanation or receipt reference">
-     <button class="action-primary" type="submit" ${workers.length?'':'disabled'}>Save Cash Transaction</button><span id="mcCashFeedback" role="status"></span>
+     <button class="action-primary" type="submit" ${workerData.length?'':'disabled'}>Save Cash Transaction</button><span id="mcCashFeedback" role="status"></span>
     </form>
-   </div>
-   <div class="live-data-panel"><h3>Worker Cash Balances</h3>
-    <div class="live-data-table-wrap"><table class="live-data-table ez-capital-table"><thead><tr><th>Worker</th><th>Cash in Hand</th><th>Total Collected</th><th>Total Returned</th></tr></thead><tbody>
-    ${workers.map(w=>`<tr><td>${esc(w.worker_name||w.worker_code||"Worker")}</td><td>${money(w.cash_available)}</td><td>${money(w.total_collected)}</td><td>${money(w.total_returned)}</td></tr>`).join("")||'<tr><td colspan="4">No active workers found.</td></tr>'}
-    </tbody></table></div>
    </div>
    <div class="live-data-panel"><h3>Cash Collection &amp; Return History</h3>
     <div class="live-data-table-wrap"><table class="live-data-table ez-capital-table"><thead><tr><th>Date</th><th>Worker</th><th>Action</th><th>Amount</th><th>Note</th><th>Recorded by</th><th>Correction</th></tr></thead><tbody>
     ${entries.map(x=>`<tr><td>${date(x.event_date)}</td><td>${esc(x.worker_name||x.worker_id)}</td><td>${esc(x.direction==="collect"?"Cash collected":x.direction==="return"?"Cash returned":"Correction")}</td><td>${money(x.amount)}</td><td>${esc(x.description||"—")}</td><td>${esc(x.admin_email||x.admin_actor_id||"Administrator")}</td><td>${x.is_reversed?"Reversed":`<button type="button" class="action-secondary mc-cash-edit" data-id="${esc(x.id)}" data-amount="${Number(x.amount||0)}" data-direction="${esc(x.direction)}" data-note="${esc(x.description||"")}">Edit</button>`}</td></tr>`).join("")||'<tr><td colspan="7">No cash transactions recorded yet.</td></tr>'}
     </tbody></table></div>
    </div>
-   <div class="live-data-panel"><h3>Update Business Capital</h3><p class="live-data-note">This is the capital introduced into the business, not the worker cash balance.</p>
-    <form id="bfCapitalForm" class="ez-capital-form"><label for="bfCapitalInput">Business Capital Introduced (GH₵)</label><input id="bfCapitalInput" type="number" min="0" step="0.01" value="${capitalTotal.toFixed(2)}" required><button class="action-primary" type="submit">Save Capital</button><span id="bfCapitalFeedback" role="status"></span></form>
-   </div>
-   <div class="live-data-panel"><h3>Update Admin Cash in Hand</h3>
+   <div class="live-data-panel"><h3>Business Capital Controls</h3>
+    <p class="live-data-note">These controls change the business-wide original capital or Admin-held cash only. They do not overwrite worker balances.</p>
+    <form id="bfCapitalForm" class="ez-capital-form"><label for="bfCapitalInput">Business Capital Introduced (GH₵)</label><input id="bfCapitalInput" type="number" min="0" step="0.01" value="${originalCapital.toFixed(2)}" required><button class="action-primary" type="submit">Save Capital</button><span id="bfCapitalFeedback" role="status"></span></form>
     <form id="bfCashForm" class="ez-capital-form"><label for="bfCashInput">Actual cash held by Admin (GH₵)</label><input id="bfCashInput" type="number" min="0" step="0.01" value="${adminCash.toFixed(2)}" required><button class="action-primary" type="submit">Save Admin Cash</button><span id="bfCashFeedback" role="status"></span></form>
    </div>
   </div>`;
+
   const feedback=document.getElementById("mcCashFeedback");
   document.getElementById("mcWorkerCashForm").addEventListener("submit",async e=>{
    e.preventDefault();const btn=e.currentTarget.querySelector("button");btn.disabled=true;feedback.textContent="Saving transaction…";
@@ -1364,17 +1448,18 @@ async function renderBusinessFinanceCapital(){
     const payload={p_worker_id:document.getElementById("mcCashWorker").value,p_direction:document.getElementById("mcCashAction").value,p_amount:Number(document.getElementById("mcCashAmount").value),p_event_date:document.getElementById("mcCashDate").value,p_description:document.getElementById("mcCashNote").value.trim()||null,p_idempotency_key:crypto.randomUUID()};
     if(!Number.isFinite(payload.p_amount)||payload.p_amount<=0)throw new Error("Enter an amount greater than zero.");
     const {error}=await db.rpc("ezelex_admin_post_worker_cash_event",payload);if(error)throw error;
-    feedback.textContent="Transaction saved. Central worker balance updated.";await renderBusinessFinanceCapital();if(typeof updateOverview==="function")updateOverview();
+    feedback.textContent="Transaction saved. Worker Cash in Hand and Reinvestment Cash are recalculated from the shared ledger.";
+    await loadAll(true);await renderBusinessFinanceCapital();if(typeof updateOverview==="function")updateOverview();
    }catch(err){feedback.textContent="Could not save: "+(err.message||String(err));btn.disabled=false;}
   });
   host.querySelectorAll(".mc-cash-edit").forEach(button=>button.addEventListener("click",async()=>{
-   const id=button.dataset.id,old=Number(button.dataset.amount),direction=button.dataset.direction;
+   const id=button.dataset.id,old=Number(button.dataset.amount);
    const proposed=prompt("Enter the corrected amount (GH₵). The previous transaction will remain in the audit history.",String(old));
    if(proposed===null)return;const amount=Number(proposed);if(!Number.isFinite(amount)||amount<=0){alert("Enter an amount greater than zero.");return;}
    const noteText=prompt("Reason for correcting this transaction:",button.dataset.note||"");
    if(noteText===null)return;
    button.disabled=true;
-   try{const {error}=await db.rpc("ezelex_admin_correct_worker_cash_event",{p_event_id:id,p_new_amount:amount,p_new_description:noteText,p_idempotency_key:crypto.randomUUID()});if(error)throw error;await renderBusinessFinanceCapital();}
+   try{const {error}=await db.rpc("ezelex_admin_correct_worker_cash_event",{p_event_id:id,p_new_amount:amount,p_new_description:noteText,p_idempotency_key:crypto.randomUUID()});if(error)throw error;await loadAll(true);await renderBusinessFinanceCapital();}
    catch(err){alert("Correction failed: "+(err.message||String(err)));button.disabled=false;}
   }));
   const saveValue=async(field,inputId,feedbackId)=>{
@@ -1382,14 +1467,14 @@ async function renderBusinessFinanceCapital(){
    if(!Number.isFinite(value)||value<0){target.textContent="Enter a valid amount.";return;}
    target.textContent="Saving…";
    try{let result=await db.from("ezelex_business_capital").update({[field]:value}).eq("id",1).select("id,original_capital,current_cash").maybeSingle();if(result.error)throw result.error;
-    if(!result.data){const inserted=await db.from("ezelex_business_capital").upsert({id:1,original_capital:field==="original_capital"?value:capitalTotal,current_cash:field==="current_cash"?value:adminCash},{onConflict:"id"}).select("id,original_capital,current_cash").single();if(inserted.error)throw inserted.error;D.capital=inserted.data;}else D.capital=result.data;
-    target.textContent="Saved successfully.";await renderBusinessFinanceCapital();if(typeof updateOverview==="function")updateOverview();
+    if(!result.data){const inserted=await db.from("ezelex_business_capital").upsert({id:1,original_capital:field==="original_capital"?value:originalCapital,current_cash:field==="current_cash"?value:adminCash},{onConflict:"id"}).select("id,original_capital,current_cash").single();if(inserted.error)throw inserted.error;D.capital=inserted.data;}else D.capital=result.data;
+    target.textContent="Saved successfully.";await loadAll(true);await renderBusinessFinanceCapital();if(typeof updateOverview==="function")updateOverview();
    }catch(err){target.textContent="Could not save: "+(err.message||String(err));}
   };
   document.getElementById("bfCapitalForm").addEventListener("submit",e=>{e.preventDefault();saveValue("original_capital","bfCapitalInput","bfCapitalFeedback");});
   document.getElementById("bfCashForm").addEventListener("submit",e=>{e.preventDefault();saveValue("current_cash","bfCashInput","bfCashFeedback");});
  }catch(err){
-  host.innerHTML='<div class="live-data-error"><b>Central worker cash ledger is not ready.</b><br>'+esc(err.message||String(err))+'<br>Run the accompanying SQL migration before using this page.</div>';
+  host.innerHTML='<div class="live-data-error"><b>Unified worker financial dashboard could not load.</b><br>'+esc(err.message||String(err))+'<br>Check the Admin cash migration and worker_stock_expenses access before using this page.</div>';
  }
 }
 
