@@ -541,7 +541,7 @@ body.ezx-dark .ez-capital-form input{background:#1d3048;color:var(--ink);border-
    <button class="submenu-item" data-page="Central Sales Management" data-group="Sales &amp; Performance">Central Sales Management</button><button class="submenu-item" data-page="Daily Sales Performance" data-group="Sales &amp; Performance">Daily Sales Performance</button><button class="submenu-item" data-page="Approve / Disapprove Sales" data-group="Sales &amp; Performance">Sales Review &amp; Approval</button><button class="submenu-item" data-page="Legacy Sales Cleanup" data-group="Sales &amp; Performance">Legacy Sales Cleanup</button>
   </div></section>
   <section class="menu-group"><button class="menu-group-toggle" type="button" aria-expanded="false"><span>Stock &amp; Inventory</span><span class="chevron">⌄</span></button><div class="menu-subgroup" hidden>
-   <button class="submenu-item" data-page="Worker Stock Management" data-group="Stock &amp; Inventory">Worker Stock Management</button><button class="submenu-item" data-page="Stock &amp; Performance" data-group="Stock &amp; Inventory">Stock, Profit, Loss &amp; Damage</button><button class="submenu-item" data-page="Stock Edit History" data-group="Stock &amp; Inventory">Stock Edit History</button><button class="submenu-item" data-page="Purchases &amp; Sales" data-group="Stock &amp; Inventory">Purchases &amp; Sales</button><button class="submenu-item" data-page="Damage &amp; Loss" data-group="Stock &amp; Inventory">Damage &amp; Loss</button><button class="submenu-item" data-page="Profit &amp; Loss" data-group="Stock &amp; Inventory">Profit &amp; Loss</button>
+   <button class="submenu-item" data-page="Stock &amp; Performance" data-group="Stock &amp; Inventory">Stock, Profit, Loss &amp; Damage</button><button class="submenu-item" data-page="Stock Edit History" data-group="Stock &amp; Inventory">Stock Edit History</button><button class="submenu-item" data-page="Purchases &amp; Sales" data-group="Stock &amp; Inventory">Purchases &amp; Sales</button><button class="submenu-item" data-page="Damage &amp; Loss" data-group="Stock &amp; Inventory">Damage &amp; Loss</button><button class="submenu-item" data-page="Profit &amp; Loss" data-group="Stock &amp; Inventory">Profit &amp; Loss</button>
   </div></section>
   <section class="menu-group"><button class="menu-group-toggle" type="button" aria-expanded="false"><span>Employee Management</span><span class="chevron">⌄</span></button><div class="menu-subgroup" hidden>
    <button class="submenu-item" data-page="Employee Directory" data-group="Employee Management">Employee Directory</button><button class="submenu-item" data-page="Create Worker" data-group="Employee Management">Create Worker</button><button class="submenu-item" data-page="Create Driver" data-group="Employee Management">Create Driver</button><button class="submenu-item" data-page="Delete Worker" data-group="Employee Management">Delete Worker</button><button class="submenu-item" data-page="Delete Driver" data-group="Employee Management">Delete Driver</button>
@@ -1388,6 +1388,11 @@ async function renderBusinessFinanceCapital(){
   const accounted=adminCash+workerCash+remainingValue+creditCost+damageLoss;
   const difference=accounted-originalCapital;
   const selectedOptions=workerData.map(w=>`<option value="${esc(w.workerId)}">${esc(w.name)} · ${money(w.cash)}</option>`).join("");
+  const expenseRows=workerData.flatMap(w=>w.expenses.map(x=>({worker:w.name,row:x})))
+   .sort((a,b)=>String(b.row.expense_date||b.row.created_at||"").localeCompare(String(a.row.expense_date||a.row.created_at||"")))
+   .map(({worker,row})=>`<tr><td>${date(row.expense_date||row.created_at)}</td><td>${esc(worker)}</td><td>${esc(row.category||row.expense_category||"—")}</td><td>${money(row.amount)}</td><td>${esc(row.description||row.notes||"—")}</td><td>${esc(row.week_id||"—")}</td></tr>`);
+  const tradingProfitTotal=sum("tradingProfit"),expensesTotal=sum("expensesTotal"),netProfitTotal=tradingProfitTotal-expensesTotal;
+  const pnlRows=workerData.map(w=>`<tr><td>${esc(w.name)}</td><td>${money(w.salesRevenue)}</td><td>${money(w.tradingProfit)}</td><td>${money(w.expensesTotal)}</td><td class="${w.netProfit<0?'ez-capital-negative':'ez-capital-positive'}">${money(w.netProfit)}</td></tr>`);
 
   host.innerHTML=`
   <div class="live-data-content">
@@ -1418,6 +1423,16 @@ async function renderBusinessFinanceCapital(){
     </tbody></table></div>
    </div>
 
+   <div class="live-data-panel"><h3>Expenses Management</h3>
+    <p class="live-data-note">Worker-recorded operating expenses are shown here for administrator review. Expenses affect Profit &amp; Loss only. They are never deducted from Cash in Hand, Reinvestment Cash, original capital or capital reconciliation.</p>
+    <div class="live-data-grid"><div class="live-data-stat"><small>Total Operating Expenses</small><strong>${money(expensesTotal)}</strong></div><div class="live-data-stat"><small>Expense Records</small><strong>${num(expenseRows.length)}</strong></div></div>
+    <div class="live-data-table-wrap"><table class="live-data-table"><thead><tr><th>Date</th><th>Worker</th><th>Category</th><th>Amount</th><th>Description</th><th>Week</th></tr></thead><tbody>${expenseRows.join("")||'<tr><td colspan="6">No operating expenses recorded.</td></tr>'}</tbody><tfoot><tr><th colspan="3">Business Total</th><th>${money(expensesTotal)}</th><th colspan="2"></th></tr></tfoot></table></div>
+   </div>
+   <div class="live-data-panel"><h3>Profit &amp; Loss Statement</h3>
+    <p class="live-data-note">Trading profit is calculated from worker stock records. Operating expenses are deducted here only to calculate net profit/loss. This statement does not feed into Cash in Hand or capital calculations.</p>
+    <div class="live-data-grid"><div class="live-data-stat"><small>Sales Revenue</small><strong>${money(salesRevenue)}</strong></div><div class="live-data-stat"><small>Trading Profit / Loss</small><strong>${money(tradingProfitTotal)}</strong></div><div class="live-data-stat"><small>Operating Expenses</small><strong>${money(expensesTotal)}</strong></div><div class="live-data-stat"><small>Net Profit / Loss</small><strong class="${netProfitTotal<0?'ez-capital-negative':'ez-capital-positive'}">${money(netProfitTotal)}</strong></div></div>
+    <div class="live-data-table-wrap"><table class="live-data-table"><thead><tr><th>Worker</th><th>Sales Revenue</th><th>Trading Profit / Loss</th><th>Operating Expenses</th><th>Net Profit / Loss</th></tr></thead><tbody>${pnlRows.join("")||'<tr><td colspan="5">No worker profit records found.</td></tr>'}</tbody><tfoot><tr><th>Business Total</th><th>${money(salesRevenue)}</th><th>${money(tradingProfitTotal)}</th><th>${money(expensesTotal)}</th><th>${money(netProfitTotal)}</th></tr></tfoot></table></div>
+   </div>
    <div class="live-data-panel"><h3>Worker Cash Management</h3>
     <p class="live-data-note">Record physical cash collected from a worker or cash returned to a worker. The same Admin cash movement is reflected in both Worker Cash in Hand and Reinvestment Cash. Enter any amount; no preset maximum is applied.</p>
     <form id="mcWorkerCashForm" class="ez-capital-form">
@@ -1593,7 +1608,7 @@ window.loadEzelexManagementPage = (page, group) => {
     "Reports & Approvals":"tricycle", "Administration":"security", "Communication Centre":"communication", "Management Alerts":"overview", "Pending Actions":"sales", "Reports Awaiting Review":"tricycle", "Security Alerts":"security", "Operational Notifications":"communication",
     "Weekly Financial Closing":"stock", "Weekly Reconciliation":"stock", "Cash & Payment Reconciliation":"capital", "Weekly Performance Summary":"stockHistory", "Closing Reports":"stockHistory",
     "Tricycle & Contract Management":"tricycle", "Record Tricycle Sale (Admin)":"tricycle", "Driver Contracts":"tricycle", "Create Tricycle Contract":"tricycle", "Record Historical Payment":"tricycle", "Payment Ledger Calendar":"tricycle", "Tricycle Contract Management":"tricycle", "Delete Contract":"tricycle", "Private Tricycle Profit":"tricycle", "Contract Register & Balances":"tricycle", "Weekly Report — Review & Approval":"tricycle", "Owing / Weekly Shortfalls":"tricycle",
-    "Stock & Inventory":"stock", "Stock & Performance":"stock", "Worker Stock Management":"stock", "Purchases & Sales":"stock", "Damage & Loss":"stock", "Profit & Loss":"stock", "All-Time Purchase & Sales Review":"stock",
+    "Stock & Inventory":"stock", "Stock & Performance":"stock", "Purchases & Sales":"stock", "Damage & Loss":"stock", "Profit & Loss":"stock", "All-Time Purchase & Sales Review":"stock",
     "Employee Management":"workers", "Employee Administration":"workers", "Create Employee":"workers", "Employee Directory":"workers", "Create Worker":"workers", "Create Driver":"workers", "Delete Worker":"workers", "Delete Driver":"workers", "Communication Centre":"communication"
   };
   const section = sectionMap[page] || sectionMap[group] || "overview";
